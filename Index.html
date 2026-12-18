@@ -1,0 +1,2835 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบแดชบอร์ดแผนกวิชาช่างไฟฟ้า | วิทยาลัยเทคโนโลยีภาคตะวันออก (อี.เทค)</title>
+
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Chart.js for Interactive Part 8 Data Visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        body: ['Sarabun', 'Prompt', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        :root {
+            --bg-deep: #030a1c;
+            --bg-navy: #071430;
+            --accent-sky: #38bdf8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background: radial-gradient(circle at 18% 15%, #0c2659 0%, #05112c 48%, #020817 100%);
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* 16:9 Responsive Stage */
+        .stage-16-9 {
+            width: 100%;
+            max-width: 1600px;
+            aspect-ratio: 16 / 9;
+            min-height: 680px;
+            background: linear-gradient(145deg, rgba(8, 22, 54, 0.96) 0%, rgba(4, 13, 34, 0.98) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.24);
+            box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), 0 0 40px rgba(14, 165, 233, 0.14);
+        }
+
+        @media (max-width: 1024px) {
+            .stage-16-9 {
+                aspect-ratio: auto;
+                min-height: calc(100vh - 1.5rem);
+            }
+        }
+
+        /* Split Screen Login Layout (50% / 50%) */
+        .login-split-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            width: 100%;
+            height: 100%;
+        }
+
+        @media (max-width: 900px) {
+            .login-split-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Circuit Grid Pattern */
+        .circuit-grid-bg {
+            background-image:
+                linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        /* Top Header Engineering Gradient */
+        .header-elec-bg {
+            background:
+                radial-gradient(circle at 22% 50%, rgba(14, 165, 233, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 78% 50%, rgba(59, 130, 246, 0.2) 0%, transparent 48%),
+                linear-gradient(90deg, #04112e 0%, #092252 50%, #04112e 100%);
+        }
+
+        /* Welcome Banner Gradient */
+        .welcome-banner-bg {
+            background:
+                radial-gradient(circle at 80% 35%, rgba(56, 189, 248, 0.28) 0%, transparent 55%),
+                linear-gradient(120deg, #071e4c 0%, #0b2c6b 55%, #06183b 100%);
+            border: 1px solid rgba(56, 189, 248, 0.34);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        }
+
+        /* High-Contrast Text Pop Over Photo Banner */
+        .banner-title-pop {
+            text-shadow: 0 2px 12px rgba(2, 6, 23, 0.95), 0 0 24px rgba(14, 165, 233, 0.45);
+        }
+
+        .banner-subtitle-pop {
+            text-shadow: 0 2px 10px rgba(2, 6, 23, 0.95);
+        }
+
+        /* 3D Foreground Pop for Teachers Character Group */
+        .banner-chars-pop {
+            filter:
+                drop-shadow(0 0 2px rgba(255, 255, 255, 0.65))
+                drop-shadow(0 0 16px rgba(56, 189, 248, 0.48))
+                drop-shadow(0 12px 18px rgba(2, 6, 23, 0.88));
+        }
+
+        /* Dark Glass Card */
+        .dash-card {
+            background: linear-gradient(160deg, rgba(11, 28, 66, 0.84) 0%, rgba(6, 17, 42, 0.92) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.18);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(12px);
+        }
+
+        /* Popover & Modal Glass */
+        .popover-glass {
+            background: linear-gradient(160deg, rgba(9, 24, 58, 0.97) 0%, rgba(4, 13, 34, 0.99) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            box-shadow: 0 22px 60px rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(16px);
+        }
+
+        /* KPI Glowing Cards (4 Themes) */
+        .kpi-card-blue {
+            background: linear-gradient(145deg, rgba(12, 58, 128, 0.85) 0%, rgba(7, 26, 66, 0.94) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+        }
+
+        .kpi-card-teal {
+            background: linear-gradient(145deg, rgba(10, 82, 92, 0.85) 0%, rgba(6, 36, 48, 0.94) 100%);
+            border: 1px solid rgba(45, 212, 191, 0.35);
+        }
+
+        .kpi-card-purple {
+            background: linear-gradient(145deg, rgba(64, 30, 124, 0.85) 0%, rgba(25, 16, 64, 0.94) 100%);
+            border: 1px solid rgba(167, 139, 250, 0.35);
+        }
+
+        .kpi-card-amber {
+            background: linear-gradient(145deg, rgba(116, 62, 14, 0.85) 0%, rgba(48, 25, 10, 0.94) 100%);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+        }
+
+        /* Active KPI Card Highlight (Synced with Part 8 Charts) */
+        .kpi-card-active {
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.92), 0 12px 30px rgba(14, 165, 233, 0.32) !important;
+            transform: translateY(-2px);
+        }
+
+        /* Logo Glow */
+        .logo-hero-glow {
+            filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.48)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+        }
+
+        /* News Ticker Animation (Right to Left, Pause on Hover) */
+        .ticker-wrap {
+            overflow: hidden;
+            position: relative;
+        }
+
+        .ticker-track {
+            display: inline-flex;
+            align-items: center;
+            gap: 2.5rem;
+            white-space: nowrap;
+            padding-left: 100%;
+            animation: tickerScroll 28s linear infinite;
+        }
+
+        .ticker-wrap:hover .ticker-track {
+            animation-play-state: paused;
+        }
+
+        @keyframes tickerScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* Custom Thin Scrollbar */
+        .dash-scroll::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+
+        .dash-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 999px;
+        }
+
+        .dash-scroll::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.35);
+            border-radius: 999px;
+        }
+
+        .dash-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.6);
+        }
+
+        /* Strict View & Modal Hiding */
+        .view-hidden,
+        #loginView.view-hidden,
+        #dashboardView.view-hidden,
+        #changePasswordModal.view-hidden,
+        #quickActionModal.view-hidden,
+        #activityModal.view-hidden,
+        #kpiChartConfigModal.view-hidden,
+        #sidebarManagerModal.view-hidden {
+            display: none !important;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-up {
+            animation: fadeUp 0.24s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="p-2 sm:p-4 lg:p-5 flex items-center justify-center">
+
+    <!-- =================================================================
+         SHARED SVG DEFINITIONS: OFFICIAL DEPARTMENT LOGO (E-I-R)
+         ================================================================= -->
+    <svg width="0" height="0" class="absolute pointer-events-none" aria-hidden="true">
+        <defs>
+            <g id="officialDeptLogo">
+                <!-- Top Gray Insulator Ring -->
+                <path d="M 205,72 A 45,45 0 1,1 295,72 L 274,80 A 25,25 0 1,0 226,80 Z" fill="#6B6D75" stroke="#4B4D54" stroke-width="2"/>
+                <path d="M 162,92 L 210,72 L 216,86 L 168,106 Z" fill="#6B6D75"/>
+                <path d="M 338,92 L 290,72 L 284,86 L 332,106 Z" fill="#6B6D75"/>
+
+                <!-- Left & Right Yellow Lightning Bolts -->
+                <polygon points="222,74 128,154 170,154 106,246 154,246 66,356 196,216 154,216 210,142 174,142"
+                    fill="#FFEA00" stroke="#B59B00" stroke-width="3" stroke-linejoin="round"/>
+                <polygon points="278,74 372,154 330,154 394,246 346,246 434,356 304,216 346,216 290,142 326,142"
+                    fill="#FFEA00" stroke="#B59B00" stroke-width="3" stroke-linejoin="round"/>
+
+                <!-- Main Blue/White E-I-R Triangle -->
+                <polygon points="250,48 92,332 408,332" fill="#FFFFFF" stroke="#0066B3" stroke-width="10" stroke-linejoin="round"/>
+                <!-- Top Cyan Triangle (E) -->
+                <polygon points="250,82 182,202 318,202" fill="#29ABE2" stroke="#0066B3" stroke-width="5" stroke-linejoin="round"/>
+                <!-- Bottom Left Cyan Trapezoid (I) -->
+                <polygon points="172,216 243,216 243,318 114,318" fill="#29ABE2" stroke="#0066B3" stroke-width="5" stroke-linejoin="round"/>
+                <!-- Bottom Right Cyan Trapezoid (R) -->
+                <polygon points="257,216 328,216 386,318 257,318" fill="#29ABE2" stroke="#0066B3" stroke-width="5" stroke-linejoin="round"/>
+
+                <!-- Red Letters E, I, R -->
+                <text x="250" y="182" text-anchor="middle" font-family="Prompt, Arial, sans-serif" font-weight="800" font-size="68" fill="#ED1C24">E</text>
+                <text x="190" y="294" text-anchor="middle" font-family="Prompt, Arial, sans-serif" font-weight="800" font-size="68" fill="#ED1C24">I</text>
+                <text x="306" y="294" text-anchor="middle" font-family="Prompt, Arial, sans-serif" font-weight="800" font-size="68" fill="#ED1C24">R</text>
+
+                <!-- Brown Curved Ribbon: ELECTRICAL POWER -->
+                <path id="deptRibbonCurve" d="M 78,364 Q 250,434 422,364" fill="none"/>
+                <path d="M 48,308 L 78,322 Q 250,398 422,322 L 452,308 L 478,360 Q 250,466 22,360 Z"
+                    fill="#8C5A32" stroke="#5A361A" stroke-width="4" stroke-linejoin="round"/>
+                <text font-family="Prompt, Arial, sans-serif" font-weight="700" font-size="31" fill="#FFFFFF" letter-spacing="1.4">
+                    <textPath href="#deptRibbonCurve" startOffset="50%" text-anchor="middle">ELECTRICAL POWER</textPath>
+                </text>
+            </g>
+        </defs>
+    </svg>
+
+    <!-- Hidden File Inputs for Custom Logo / Avatar / Banner Characters -->
+    <input type="file" id="deptLogoFileInput" accept="image/*" class="hidden" onchange="handleDeptLogoUpload(event)">
+    <input type="file" id="profileAvatarFileInput" accept="image/*" class="hidden" onchange="handleProfileAvatarUpload(event)">
+    <input type="file" id="bannerCharsFileInput" accept="image/*" class="hidden" onchange="handleBannerCharsUpload(event)">
+    <input type="file" id="bannerBgFileInput" accept="image/*" class="hidden" onchange="handleBannerBgUpload(event)">
+
+    <!-- =================================================================
+         MAIN 16:9 STAGE CONTAINER
+         ================================================================= -->
+    <div class="stage-16-9 rounded-3xl overflow-hidden relative flex flex-col">
+
+        <!-- =============================================================
+             PART 1: SPLIT SCREEN LOGIN VIEW (50% / 50%)
+             ============================================================= -->
+        <section id="loginView" class="login-split-grid relative overflow-hidden">
+            <!-- Embedded Glowing Background Logo Watermark -->
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden">
+                <img id="loginBgCustomLogo" src="" alt="" class="hidden w-[62%] max-w-[540px] opacity-[0.11] object-contain">
+                <svg id="loginBgDefaultLogo" class="w-[62%] max-w-[540px] opacity-[0.11]" viewBox="0 0 500 440">
+                    <use href="#officialDeptLogo"></use>
+                </svg>
+            </div>
+
+            <!-- LEFT 50%: DEPARTMENT BRANDING & LOGO -->
+            <div class="relative z-10 circuit-grid-bg border-b lg:border-b-0 lg:border-r border-sky-400/20 p-6 sm:p-10 flex flex-col justify-between bg-slate-950/35">
+                <!-- Top Badge -->
+                <div class="flex items-center justify-between">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/35 text-sky-200 text-xs font-semibold tracking-wider">
+                        <svg class="w-3.5 h-3.5 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/>
+                        </svg>
+                        <span>E-TECH ELECTRICAL POWER</span>
+                    </div>
+                </div>
+
+                <!-- Center Logo + Welcome Text -->
+                <div class="my-auto py-6 flex flex-col items-center text-center space-y-4">
+                    <div class="relative group cursor-pointer" onclick="document.getElementById('deptLogoFileInput').click()" title="คลิกเพื่อเปลี่ยนไฟล์รูปโลโก้แผนก">
+                        <div class="w-44 h-40 sm:w-52 sm:h-48 flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
+                            <img id="loginMainCustomLogo" src="" alt="โลโก้แผนกวิชาช่างไฟฟ้า" class="hidden w-full h-full object-contain logo-hero-glow">
+                            <svg id="loginMainDefaultLogo" class="w-full h-full logo-hero-glow" viewBox="0 0 500 440">
+                                <use href="#officialDeptLogo"></use>
+                            </svg>
+                        </div>
+                        <span class="opacity-0 group-hover:opacity-100 transition-opacity absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-0.5 rounded-full bg-slate-900/90 border border-sky-400/40 text-[10px] text-sky-200">
+                            เปลี่ยนไฟล์รูปโลโก้
+                        </span>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-snug">
+                            ยินดีต้อนรับสู่แผนก
+                            <span class="block text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-cyan-200 to-blue-400">
+                                ช่างไฟฟ้า
+                            </span>
+                        </h1>
+                        <p class="text-sm sm:text-base font-medium text-sky-200/90">
+                            วิทยาลัยเทคโนโลยีภาคตะวันออก (อี.เทค)
+                        </p>
+                        <p class="text-xs text-slate-400 max-w-sm mx-auto">
+                            ระบบแดชบอร์ดบริหารจัดการข้อมูล รายงานผลสถิติ และเชื่อมโยงเอกสารแผนกวิชาช่างไฟฟ้า
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Bottom Footer -->
+                <div class="flex items-center justify-between text-[11px] text-slate-400/85 pt-2 border-t border-white/10">
+                    <span>Department of Electrical Power</span>
+                    <span>© วิทยาลัยเทคโนโลยีภาคตะวันออก (อี.เทค)</span>
+                </div>
+            </div>
+
+            <!-- RIGHT 50%: SIGN IN TO DASHBOARD / FORCE CHANGE PASSWORD -->
+            <div class="relative z-10 p-6 sm:p-10 lg:p-12 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm">
+                <div class="w-full max-w-md space-y-6">
+
+                    <!-- FORM A: LOGIN FORM -->
+                    <div id="loginFormPanel" class="space-y-6 animate-fade-up">
+                        <div class="space-y-2">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-[11px] font-bold tracking-wider text-sky-300 uppercase">
+                                TEACHER PORTAL
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                                Sign In to Dashboard
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-400">
+                                ลงทะเบียนเข้าสู่ระบบสำหรับอาจารย์แผนกวิชาช่างไฟฟ้า
+                            </p>
+                        </div>
+
+                        <form onsubmit="handleTeacherLogin(event)" class="space-y-4">
+                            <div class="space-y-1.5">
+                                <label for="teacherSelect" class="block text-xs font-semibold text-sky-200">ชื่อผู้ใช้งาน (อาจารย์)</label>
+                                <select id="teacherSelect"
+                                    class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-sky-400/30 text-sm text-white font-medium focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 focus:outline-none">
+                                    <option value="อาจารย์สมศักดิ์ วชิรดุสิต">อาจารย์สมศักดิ์ วชิรดุสิต</option>
+                                </select>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <label for="loginPasswordInput" class="block text-xs font-semibold text-sky-200">รหัสผ่าน</label>
+                                <div class="relative">
+                                    <input type="password" id="loginPasswordInput" required placeholder="กรอกรหัสผ่านเข้าสู่ระบบ..."
+                                        class="w-full px-4 py-3 pr-11 rounded-xl bg-slate-900/90 border border-sky-400/30 text-sm text-white focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 focus:outline-none">
+                                    <button type="button" onclick="togglePasswordVisibility('loginPasswordInput')"
+                                        class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-sky-300 p-1 cursor-pointer" title="แสดง/ซ่อนรหัสผ่าน">
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                            <circle cx="12" cy="12" r="3"></circle>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <p id="loginErrorBox" class="hidden text-xs font-semibold text-red-300 bg-red-500/15 border border-red-400/30 rounded-xl px-3.5 py-2.5"></p>
+
+                            <!-- First-time default password helper -->
+                            <div id="defaultPassHintBox" class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-400/25 text-xs">
+                                <span class="text-slate-300">รหัสผ่านเริ่มต้นครั้งแรก: <strong class="text-sky-300">1234</strong></span>
+                                <button type="button" onclick="fillInitialPassword()" class="text-sky-300 hover:text-white font-bold underline cursor-pointer">
+                                    กรอกอัตโนมัติ
+                                </button>
+                            </div>
+
+                            <button type="submit"
+                                class="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white text-sm font-bold shadow-[0_8px_25px_rgba(14,165,233,0.4)] transition-all active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2">
+                                <span>เข้าสู่ระบบแดชบอร์ด</span>
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    <polyline points="12 5 19 12 12 19"></polyline>
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- FORM B: FORCE CHANGE PASSWORD ON FIRST LOGIN -->
+                    <div id="forceChangePanel" class="hidden space-y-5 animate-fade-up">
+                        <div class="space-y-1.5">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/35 text-[11px] font-bold text-amber-200">
+                                การเข้าสู่ระบบครั้งแรก
+                            </span>
+                            <h2 class="text-2xl font-extrabold text-white">ตั้งรหัสผ่านใหม่</h2>
+                            <p class="text-xs text-slate-300">เพื่อความปลอดภัย กรุณาเปลี่ยนรหัสผ่านจากรหัสเริ่มต้น (1234) ก่อนเข้าใช้งานแดชบอร์ด</p>
+                        </div>
+
+                        <form onsubmit="handleForceChangePassword(event)" class="space-y-3.5">
+                            <div class="space-y-1">
+                                <label for="newPassInput" class="block text-xs font-semibold text-sky-200">รหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)</label>
+                                <input type="password" id="newPassInput" required minlength="4" placeholder="กำหนดรหัสผ่านใหม่..."
+                                    class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-sky-400/30 text-sm text-white focus:border-sky-400 focus:outline-none">
+                            </div>
+                            <div class="space-y-1">
+                                <label for="confirmPassInput" class="block text-xs font-semibold text-sky-200">ยืนยันรหัสผ่านใหม่</label>
+                                <input type="password" id="confirmPassInput" required minlength="4" placeholder="กรอกรหัสผ่านใหม่อีกครั้ง..."
+                                    class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-sky-400/30 text-sm text-white focus:border-sky-400 focus:outline-none">
+                            </div>
+
+                            <p id="forcePassErrorBox" class="hidden text-xs font-semibold text-red-300 bg-red-500/15 border border-red-400/30 rounded-xl px-3.5 py-2.5"></p>
+
+                            <div class="flex items-center gap-2.5 pt-1">
+                                <button type="button" onclick="cancelForceChange()"
+                                    class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200 cursor-pointer">
+                                    ย้อนกลับ
+                                </button>
+                                <button type="submit"
+                                    class="flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white text-sm font-bold shadow-lg cursor-pointer">
+                                    บันทึกรหัสผ่านใหม่และเข้าสู่ระบบ
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================
+             POST-LOGIN DASHBOARD VIEW (PARTS 2 - 10)
+             ============================================================= -->
+        <section id="dashboardView" class="view-hidden flex-1 flex flex-col min-h-0 h-full overflow-hidden">
+
+            <!-- =========================================================
+                 PART 2: TOP HEADER NAVBAR (ENGINEERING BLUE + SEARCH + BELL + PROFILE)
+                 ========================================================= -->
+            <header class="header-elec-bg border-b border-sky-400/20 px-4 sm:px-6 py-2.5 shrink-0 relative z-30">
+                <!-- Decorative Circuit Lines -->
+                <svg class="absolute inset-0 w-full h-full opacity-20 pointer-events-none" preserveAspectRatio="none" viewBox="0 0 1200 80" fill="none">
+                    <path d="M0 24 H240 L270 52 H480" stroke="#38BDF8" stroke-width="1.5"/>
+                    <circle cx="480" cy="52" r="3.5" fill="#38BDF8"/>
+                    <path d="M1200 18 H940 L905 56 H710" stroke="#60A5FA" stroke-width="1.5"/>
+                    <circle cx="710" cy="56" r="3.5" fill="#60A5FA"/>
+                </svg>
+
+                <div class="relative z-10 flex items-center justify-between gap-3">
+                    <!-- Left: Embedded Department Logo + 3-Line Title -->
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-12 h-11 sm:w-14 sm:h-12 shrink-0 flex items-center justify-center cursor-pointer"
+                            onclick="document.getElementById('deptLogoFileInput').click()" title="คลิกเพื่อเปลี่ยนโลโก้แผนก">
+                            <img id="headerCustomLogoImg" src="" alt="โลโก้แผนก" class="hidden w-full h-full object-contain logo-hero-glow">
+                            <svg id="headerDefaultLogoSvg" class="w-full h-full logo-hero-glow" viewBox="0 0 500 440">
+                                <use href="#officialDeptLogo"></use>
+                            </svg>
+                        </div>
+                        <div class="min-w-0 leading-tight">
+                            <div class="text-sm sm:text-base lg:text-lg font-extrabold text-white tracking-tight truncate">
+                                แผนกวิชาช่างไฟฟ้า
+                            </div>
+                            <div class="text-[11px] sm:text-xs font-semibold text-sky-300 truncate">
+                                วิทยาลัยเทคโนโลยีภาคตะวันออก(อี.เทค)
+                            </div>
+                            <div class="text-[9px] sm:text-[10px] font-medium text-slate-300/80 tracking-wider truncate">
+                                Department of Electrical Power
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Center: Intentionally Open / Clean -->
+                    <div class="hidden xl:block flex-1"></div>
+
+                    <!-- Right: Cloud Sync Badge + Search Bar + Notification Bell + Profile Menu -->
+                    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                        <!-- Cloud Sync Status Pill -->
+                        <button type="button" id="cloudSyncBadge" onclick="syncAllFromCloud(true)" title="คลิกเพื่อซิงก์ข้อมูลล่าสุดจาก Google Sheet"
+                            class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-950/75 hover:bg-sky-500/20 border border-sky-400/25 text-[11px] font-semibold text-sky-200 transition-all cursor-pointer">
+                            <span id="cloudSyncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                            <span id="cloudSyncLabel">บันทึกในเครื่อง</span>
+                        </button>
+
+                        <!-- Search Bar -->
+                        <div class="relative hidden sm:block w-48 md:w-64">
+                            <svg class="w-4 h-4 text-sky-300/70 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input type="text" id="headerSearchInput" oninput="handleHeaderSearch(this.value)" onfocus="handleHeaderSearch(this.value)"
+                                placeholder="ค้นหาข้อมูล / เอกสาร / เมนู..."
+                                class="w-full pl-9 pr-3 py-1.5 rounded-full bg-slate-950/75 border border-sky-400/25 text-xs text-white placeholder-slate-400 focus:border-sky-400 focus:outline-none">
+                            <!-- Search Dropdown -->
+                            <div id="headerSearchDropdown" class="hidden absolute right-0 mt-2 w-72 popover-glass rounded-2xl p-2 space-y-1 z-50"></div>
+                        </div>
+
+                        <!-- Notification Bell -->
+                        <div class="relative">
+                            <button type="button" onclick="toggleHeaderPopover('notifPopover')"
+                                class="relative w-9 h-9 rounded-full bg-slate-900/80 hover:bg-sky-500/20 border border-sky-400/25 text-sky-200 flex items-center justify-center transition-all cursor-pointer"
+                                title="การแจ้งเตือนงานด่วน">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                                </svg>
+                                <span id="notifBadgeCount" class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center shadow">3</span>
+                            </button>
+
+                            <div id="notifPopover" class="hidden absolute right-0 mt-2 w-80 popover-glass rounded-2xl p-3.5 space-y-2.5 z-50">
+                                <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                                    <span class="text-xs font-bold text-white">การแจ้งเตือนงานด่วน</span>
+                                    <button type="button" onclick="markAllNotifsRead()" class="text-[10px] text-sky-300 hover:underline cursor-pointer">อ่านทั้งหมดแล้ว</button>
+                                </div>
+                                <div id="notifListContainer" class="space-y-2 max-h-56 overflow-y-auto dash-scroll"></div>
+                            </div>
+                        </div>
+
+                        <!-- Profile Dropdown Button -->
+                        <div class="relative">
+                            <button type="button" onclick="toggleHeaderPopover('profilePopover')"
+                                class="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-slate-900/80 hover:bg-sky-500/20 border border-sky-400/25 transition-all cursor-pointer">
+                                <div class="w-8 h-8 rounded-full overflow-hidden border-2 border-sky-400/70 bg-blue-900 flex items-center justify-center shrink-0">
+                                    <img id="headerProfileAvatarImg" src="" alt="อาจารย์สมศักดิ์ วชิรดุสิต" class="hidden w-full h-full object-cover">
+                                    <span id="headerProfileAvatarFallback" class="text-xs font-extrabold text-sky-100">สศ</span>
+                                </div>
+                                <div class="hidden md:block text-left leading-tight">
+                                    <div id="headerTeacherName" class="text-xs font-bold text-white">อาจารย์สมศักดิ์ วชิรดุสิต</div>
+                                    <div class="text-[10px] text-sky-300/85">แผนกวิชาช่างไฟฟ้า</div>
+                                </div>
+                                <svg class="w-3.5 h-3.5 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </button>
+
+                            <!-- Profile Popover Menu -->
+                            <div id="profilePopover" class="hidden absolute right-0 mt-2 w-64 popover-glass rounded-2xl p-2 space-y-1 z-50">
+                                <div class="px-3 py-2 border-b border-white/10">
+                                    <div class="text-xs font-bold text-white">อาจารย์สมศักดิ์ วชิรดุสิต</div>
+                                    <div class="text-[10px] text-sky-300">แผนกวิชาช่างไฟฟ้า (อี.เทค)</div>
+                                </div>
+                                <button type="button" onclick="closeAllHeaderPopovers(); document.getElementById('profileAvatarFileInput').click();"
+                                    class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs text-slate-200 flex items-center gap-2 cursor-pointer">
+                                    <span>อัปโหลด / เปลี่ยนรูปโปรไฟล์</span>
+                                </button>
+                                <button type="button" onclick="closeAllHeaderPopovers(); openChangePasswordModal();"
+                                    class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs text-slate-200 flex items-center gap-2 cursor-pointer">
+                                    <span>เปลี่ยนรหัสผ่านเข้าสู่ระบบ</span>
+                                </button>
+                                <button type="button" onclick="closeAllHeaderPopovers(); resetPasswordToDefault();"
+                                    class="w-full text-left px-3 py-2 rounded-xl hover:bg-amber-500/15 text-xs text-amber-200 flex items-center gap-2 cursor-pointer">
+                                    <span>รีเซ็ตรหัสผ่านกลับเป็น 1234</span>
+                                </button>
+                                <div class="border-t border-white/10 pt-1">
+                                    <button type="button" onclick="logoutTeacher()"
+                                        class="w-full text-left px-3 py-2 rounded-xl hover:bg-rose-500/20 text-xs font-semibold text-rose-300 flex items-center gap-2 cursor-pointer">
+                                        <span>ออกจากระบบ</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- =========================================================
+                 DASHBOARD BODY: SIDEBAR (LEFT) + MAIN CONTENT (RIGHT)
+                 ========================================================= -->
+            <div class="flex-1 flex min-h-0 overflow-hidden">
+
+                <!-- =====================================================
+                     PART 4: LEFT SIDEBAR (UNLIMITED URL LINKS + GEAR + EMBEDDED LOGO)
+                     ===================================================== -->
+                <aside class="hidden md:flex w-52 lg:w-56 shrink-0 border-r border-sky-400/15 bg-slate-950/55 backdrop-blur-md p-3.5 flex-col justify-between overflow-hidden">
+                    <!-- Top: Active Dashboard Pill + Unlimited Dynamic Sidebar Links -->
+                    <div class="flex-1 min-h-0 flex flex-col gap-2.5 overflow-hidden">
+                        <button type="button" onclick="showToast('กำลังแสดงหน้าภาพรวมแดชบอร์ด')"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 text-white text-xs sm:text-sm font-bold shadow-[0_6px_18px_rgba(37,99,235,0.45)] flex items-center gap-2.5 cursor-pointer shrink-0">
+                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                            </svg>
+                            <span class="truncate">หน้าหลักแดชบอร์ด</span>
+                        </button>
+
+                        <!-- Dynamic Unlimited Menu Section -->
+                        <div class="flex-1 min-h-0 flex flex-col pt-1 overflow-hidden">
+                            <div class="px-2 pb-1.5 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-sky-300/65 shrink-0">
+                                <span>เมนูเชื่อมโยงระบบ</span>
+                                <span id="sidebarLinkCount" class="px-1.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 text-[9px]">0</span>
+                            </div>
+                            <div id="sidebarLinksList" class="flex-1 overflow-y-auto dash-scroll space-y-1.5 pr-0.5">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom: Embedded Department Logo + Small Gear Button -->
+                    <div class="pt-3 mt-2 border-t border-sky-400/15 flex flex-col items-center text-center shrink-0 relative">
+                        <button type="button" onclick="openSidebarManagerModal()" title="ตั้งค่า / เพิ่มหัวข้อเมนู Sidebar"
+                            class="absolute top-2.5 right-0 w-7 h-7 rounded-lg bg-slate-900/80 hover:bg-sky-500/25 border border-sky-400/25 hover:border-sky-400/60 text-sky-300/80 hover:text-white flex items-center justify-center transition-all cursor-pointer">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                            </svg>
+                        </button>
+
+                        <div class="w-24 h-20 flex items-center justify-center mb-1">
+                            <img id="sidebarCustomLogoImg" src="" alt="โลโก้แผนกวิชาช่างไฟฟ้า" class="hidden w-full h-full object-contain logo-hero-glow">
+                            <svg id="sidebarDefaultLogoSvg" class="w-full h-full logo-hero-glow" viewBox="0 0 500 440">
+                                <use href="#officialDeptLogo"></use>
+                            </svg>
+                        </div>
+                        <div class="text-[11px] font-extrabold text-white tracking-wide">แผนกวิชาช่างไฟฟ้า</div>
+                        <div class="text-[9px] text-sky-300/75 tracking-wider">E-TECH ELECTRICAL POWER</div>
+                    </div>
+                </aside>
+
+                <!-- =====================================================
+                     MAIN WORKSPACE AREA (PARTS 3, 5, 6, 7, 8, 9, 10)
+                     ===================================================== -->
+                <main class="flex-1 min-w-0 overflow-y-auto dash-scroll p-3.5 sm:p-4 space-y-3.5">
+
+                    <!-- PART 3: URGENT ANNOUNCEMENT TICKER + THAI BUDDHIST DATE & CLOCK -->
+                    <div class="dash-card rounded-2xl p-1.5 flex items-center gap-2.5 overflow-hidden">
+                        <div class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 shadow">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <path d="M3 11v2a2 2 0 0 0 2 2h2l5 4V5L7 9H5a2 2 0 0 0-2 2z"></path>
+                                <path d="M16 9a5 5 0 0 1 0 6"></path>
+                            </svg>
+                            <span>ประกาศด่วน</span>
+                        </div>
+
+                        <div class="ticker-wrap flex-1 min-w-0 text-xs text-slate-100">
+                            <div id="urgentTickerTrack" class="ticker-track">
+                                <!-- Synced from todayActivities -->
+                            </div>
+                        </div>
+
+                        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950/75 border border-sky-400/20 text-[11px] font-semibold text-sky-200 shrink-0">
+                            <span id="tickerThaiDate">--/--/----</span>
+                            <span class="text-sky-500">•</span>
+                            <span id="tickerThaiTime" class="text-amber-300 font-bold tabular-nums">--:--:-- น.</span>
+                        </div>
+                    </div>
+
+                    <!-- MAIN 12-COLUMN GRID -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+
+                        <!-- LEFT 9 COLUMNS: PARTS 5, 7, 8(A,B), 10 -->
+                        <div class="lg:col-span-9 space-y-3.5">
+
+                            <!-- PART 5: WELCOME BANNER (E.TECH ENTRANCE ARCH BG + FOREGROUND POP) -->
+                            <div class="welcome-banner-bg group/banner rounded-2xl px-5 sm:px-6 py-4 relative overflow-hidden flex items-center justify-between gap-4 min-h-[144px]">
+                                <!-- Layer 1: Background Image (Custom Photo or Default E.TECH Gate Arch Illustration) -->
+                                <div class="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden">
+                                    <img id="bannerCustomBgImg" src="" alt="ซุ้มประตูวิทยาลัยเทคโนโลยีภาคตะวันออก (อี.เทค)"
+                                        class="hidden w-full h-full object-cover object-center scale-[1.02]">
+                                    <svg id="bannerDefaultBgSvg" class="w-full h-full object-cover" viewBox="0 0 900 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                                        <defs>
+                                            <linearGradient id="skyBgGrad" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stop-color="#dbeafe"/>
+                                                <stop offset="100%" stop-color="#93c5fd"/>
+                                            </linearGradient>
+                                            <linearGradient id="archStoneGrad" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stop-color="#f8fafc"/>
+                                                <stop offset="100%" stop-color="#cbd5e1"/>
+                                            </linearGradient>
+                                            <path id="etechArchTextPath" d="M 275,184 Q 475,92 670,152"/>
+                                        </defs>
+                                        <!-- Bright Sky Backdrop -->
+                                        <rect width="900" height="220" fill="url(#skyBgGrad)"/>
+                                        <!-- Power Pole & Lines (Left) -->
+                                        <g stroke="#475569" stroke-opacity="0.65" fill="none">
+                                            <rect x="112" y="15" width="12" height="205" fill="#94a3b8" stroke="none"/>
+                                            <rect x="86" y="64" width="64" height="7" fill="#64748b" stroke="none"/>
+                                            <rect x="92" y="96" width="52" height="6" fill="#64748b" stroke="none"/>
+                                            <path d="M0 70 Q118 82 280 98 M0 98 Q118 112 310 120 M148 68 Q350 96 640 72 M148 98 Q360 118 650 94" stroke-width="1.3"/>
+                                        </g>
+                                        <!-- Foliage Silhouettes (Top-Left & Right) -->
+                                        <g fill="#0f2419" opacity="0.88">
+                                            <ellipse cx="75" cy="14" rx="120" ry="42"/>
+                                            <ellipse cx="215" cy="8" rx="95" ry="30"/>
+                                            <ellipse cx="790" cy="48" rx="145" ry="72"/>
+                                            <ellipse cx="860" cy="135" rx="95" ry="85"/>
+                                        </g>
+                                        <!-- Classical White E.TECH Entrance Arch -->
+                                        <g>
+                                            <!-- Pillars -->
+                                            <rect x="218" y="152" width="56" height="70" fill="#cbd5e1"/>
+                                            <rect x="652" y="128" width="68" height="94" fill="#cbd5e1"/>
+                                            <rect x="720" y="142" width="125" height="26" fill="#94a3b8"/>
+                                            <!-- Main Curved Arch -->
+                                            <path d="M 225,220 L 225,165 Q 475,40 715,134 L 715,220 L 650,220 L 650,168 Q 475,118 292,220 Z"
+                                                fill="url(#archStoneGrad)" stroke="#94a3b8" stroke-width="2"/>
+                                            <!-- Inner Shadow Under Arch -->
+                                            <path d="M 292,220 Q 475,118 650,168 L 650,220 Z" fill="#334155" opacity="0.72"/>
+                                            <!-- Arch Top Crest & Red/Blue E.TECH Emblem -->
+                                            <path d="M 380,96 Q 430,45 480,92 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+                                            <circle cx="430" cy="64" r="24" fill="#dc2626" stroke="#f8fafc" stroke-width="3.5"/>
+                                            <circle cx="430" cy="64" r="16" fill="#1d4ed8"/>
+                                            <text x="430" y="68" text-anchor="middle" font-family="Prompt, sans-serif" font-weight="800" font-size="8.5" fill="#ffffff">E.TECH</text>
+                                            <!-- Curved Blue Lettering on Arch -->
+                                            <text font-family="Prompt, sans-serif" font-weight="800" font-size="14.5" fill="#0f2a5c" letter-spacing="0.6">
+                                                <textPath href="#etechArchTextPath" startOffset="50%" text-anchor="middle">EASTERN TECHNOLOGICAL COLLEGE (E.TECH)</textPath>
+                                            </text>
+                                        </g>
+                                    </svg>
+                                </div>
+
+                                <!-- Layer 2: Directional Dark Navy Gradient Overlay (Keeps Text Ultra-Readable & Arch Visible) -->
+                                <div class="absolute inset-0 z-[1] pointer-events-none"
+                                    style="background: linear-gradient(96deg, rgba(3, 13, 36, 0.94) 0%, rgba(6, 22, 58, 0.80) 44%, rgba(6, 22, 58, 0.45) 72%, rgba(3, 13, 36, 0.72) 100%);">
+                                </div>
+
+                                <!-- Subtle Upload Banner Photo Button (Hover Top-Right) -->
+                                <button type="button" onclick="document.getElementById('bannerBgFileInput').click()"
+                                    title="แนบไฟล์รูปพื้นหลัง Welcome Banner จริง"
+                                    class="opacity-0 group-hover/banner:opacity-100 transition-opacity absolute top-2.5 right-2.5 z-20 px-2.5 py-1 rounded-lg bg-slate-950/85 hover:bg-sky-600/90 border border-sky-400/40 text-[10px] font-semibold text-sky-100 flex items-center gap-1 cursor-pointer shadow-lg">
+                                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                        <polyline points="21 15 16 10 5 21"></polyline>
+                                    </svg>
+                                    <span>เปลี่ยนรูปพื้นหลัง</span>
+                                </button>
+
+                                <!-- Layer 3 Left: High-Contrast Welcome Text -->
+                                <div class="relative z-10 space-y-1.5 max-w-xl">
+                                    <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-slate-950/65 backdrop-blur-md border border-sky-300/45 text-[10px] font-bold text-sky-200 shadow-md">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>
+                                        <span>DEPARTMENT OF ELECTRICAL POWER</span>
+                                    </div>
+                                    <h2 class="banner-title-pop text-lg sm:text-xl lg:text-[26px] font-extrabold text-white leading-tight tracking-tight">
+                                        ยินดีต้อนรับเข้าสู่แผนกช่างไฟฟ้า
+                                    </h2>
+                                    <p class="banner-subtitle-pop inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-sky-200 bg-slate-950/50 backdrop-blur-sm px-3 py-1 rounded-xl border border-sky-400/25">
+                                        <span>วิทยาลัยเทคโนโลยีภาคตะวันออก (อี.เทค)</span>
+                                    </p>
+                                </div>
+
+                                <!-- Layer 3 Right: 4 Teachers Character Illustration with Spotlight Halo Pop -->
+                                <div class="relative z-10 shrink-0 group cursor-pointer flex items-end" onclick="document.getElementById('bannerCharsFileInput').click()" title="คลิกเพื่อแนบภาพตัวละครอาจารย์ 4 ท่าน">
+                                    <!-- Radial Backlight Spotlight Behind Characters -->
+                                    <div class="absolute -inset-3 rounded-full pointer-events-none"
+                                        style="background: radial-gradient(circle, rgba(56, 189, 248, 0.34) 0%, rgba(14, 165, 233, 0.12) 48%, transparent 74%);">
+                                    </div>
+                                    <img id="bannerCustomCharsImg" src="" alt="คณะอาจารย์แผนกวิชาช่างไฟฟ้า" class="hidden relative z-10 h-28 sm:h-32 w-auto object-contain banner-chars-pop transition-transform duration-300 group-hover:scale-[1.03]">
+                                    <svg id="bannerDefaultCharsSvg" class="relative z-10 h-28 sm:h-32 w-auto banner-chars-pop transition-transform duration-300 group-hover:scale-[1.03]" viewBox="0 0 260 110" fill="none">
+                                        <!-- Stylized 4 Teachers in Blue Uniforms -->
+                                        <g transform="translate(12,12)">
+                                            <circle cx="24" cy="24" r="16" fill="#F4C7A1"/>
+                                            <path d="M8 22 C8 10 40 10 40 22 C36 16 12 16 8 22Z" fill="#1E293B"/>
+                                            <rect x="6" y="42" width="36" height="44" rx="12" fill="#1D4ED8"/>
+                                            <path d="M24 52 L19 66 L29 66 Z" fill="#F4C7A1"/>
+                                        </g>
+                                        <g transform="translate(72,14)">
+                                            <circle cx="24" cy="24" r="15.5" fill="#F5CBA7"/>
+                                            <path d="M9 22 C9 10 39 10 39 22 C35 16 13 16 9 22Z" fill="#0F172A"/>
+                                            <rect x="7" y="41" width="34" height="43" rx="12" fill="#1E40AF"/>
+                                            <path d="M24 51 L19 65 L29 65 Z" fill="#F5CBA7"/>
+                                        </g>
+                                        <g transform="translate(132,10)">
+                                            <circle cx="24" cy="24" r="16.5" fill="#F0BE98"/>
+                                            <path d="M8 21 C8 9 40 9 40 21 C36 15 12 15 8 21Z" fill="#1E293B"/>
+                                            <rect x="5" y="42" width="38" height="46" rx="12" fill="#2563EB"/>
+                                            <path d="M24 52 L19 67 L29 67 Z" fill="#F0BE98"/>
+                                        </g>
+                                        <g transform="translate(194,14)">
+                                            <circle cx="24" cy="24" r="15.5" fill="#F6CEB0"/>
+                                            <path d="M9 21 C9 10 39 10 39 21 C35 15 13 15 9 21Z" fill="#1E293B"/>
+                                            <circle cx="18" cy="25" r="4.5" stroke="#1E293B" stroke-width="1.5"/>
+                                            <circle cx="30" cy="25" r="4.5" stroke="#1E293B" stroke-width="1.5"/>
+                                            <rect x="7" y="41" width="34" height="43" rx="12" fill="#1D4ED8"/>
+                                            <path d="M24 51 L19 65 L29 65 Z" fill="#F6CEB0"/>
+                                        </g>
+                                    </svg>
+                                    <span class="opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-1 right-1 z-20 px-2 py-0.5 rounded-full bg-slate-950/90 border border-sky-400/40 text-[9px] text-sky-200 whitespace-nowrap">
+                                        แนบภาพตัวละคร
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- PART 7: 4 KPI CARDS (SYNCED 100% WITH PART 8 CHARTS + GEAR BUTTON ON EACH) -->
+                            <div id="kpiCardsContainer" class="grid grid-cols-2 xl:grid-cols-4 gap-3">
+                                <!-- Populated dynamically -->
+                            </div>
+
+                            <!-- PART 8 (A & B): DONUT CHART & BAR CHART (SYNCED WITH ACTIVE KPI) -->
+                            <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+                                <!-- Donut Chart Card -->
+                                <div class="md:col-span-5 dash-card rounded-2xl p-4 flex flex-col justify-between gap-2.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <span id="donutAccentDot" class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>
+                                            <h3 id="donutChartTitle" class="text-xs sm:text-sm font-bold text-white truncate">Donut Chart</h3>
+                                        </div>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <span id="donutActiveBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/25">KPI 01</span>
+                                            <button type="button" onclick="openKpiChartConfigModal(activeKpiIndex)" title="ตั้งค่าข้อมูลจาก Google Sheet"
+                                                class="w-6 h-6 rounded-lg bg-slate-900/80 hover:bg-sky-500/25 border border-sky-400/25 hover:border-sky-400/60 text-sky-300 hover:text-white flex items-center justify-center transition-all cursor-pointer">
+                                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                                                    <circle cx="12" cy="12" r="3"></circle>
+                                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center justify-center gap-3 py-1 min-h-[136px]">
+                                        <div class="relative w-32 h-32 shrink-0 flex items-center justify-center">
+                                            <canvas id="part8DonutCanvas"></canvas>
+                                            <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                                                <span class="text-[9px] text-slate-400">ยอดรวม</span>
+                                                <span id="donutCenterTotal" class="text-sm sm:text-base font-extrabold text-white">--</span>
+                                            </div>
+                                        </div>
+                                        <div id="donutLegendList" class="space-y-1.5 text-[11px] text-slate-300/85 min-w-0 flex-1 max-h-32 overflow-y-auto dash-scroll pr-1"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Bar / Column Chart Card -->
+                                <div class="md:col-span-7 dash-card rounded-2xl p-4 flex flex-col justify-between gap-2.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <span id="barAccentDot" class="w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0"></span>
+                                            <h3 id="barChartTitle" class="text-xs sm:text-sm font-bold text-white truncate">Bar / Column Chart</h3>
+                                        </div>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <span id="barActiveBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/25">KPI 01</span>
+                                            <button type="button" onclick="openKpiChartConfigModal(activeKpiIndex)" title="ตั้งค่าข้อมูลจาก Google Sheet"
+                                                class="w-6 h-6 rounded-lg bg-slate-900/80 hover:bg-sky-500/25 border border-sky-400/25 hover:border-sky-400/60 text-sky-300 hover:text-white flex items-center justify-center transition-all cursor-pointer">
+                                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                                                    <circle cx="12" cy="12" r="3"></circle>
+                                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="relative h-36 w-full">
+                                        <canvas id="part8BarCanvas"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- PART 10: QUICK ACTIONS GRID (CUSTOM SHORTCUT LINKS) -->
+                            <div class="dash-card rounded-2xl p-4 space-y-3">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2">
+                                        <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="currentColor">
+                                            <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/>
+                                        </svg>
+                                        <h3 class="text-xs sm:text-sm font-bold text-white">ปุ่มทางลัดงานที่ใช้บ่อย (Quick Actions)</h3>
+                                    </div>
+                                    <button type="button" onclick="openQuickActionModal()"
+                                        class="px-3 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/35 text-[11px] font-bold text-sky-200 transition-all cursor-pointer">
+                                        + เพิ่มลิงก์ทางลัด
+                                    </button>
+                                </div>
+
+                                <div id="quickActionsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
+                                    <!-- Populated dynamically -->
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- RIGHT 3 COLUMNS: PART 6 (DATE WIDGET), PART 9 (ACTIVITY FEED), PART 8C (LINE CHART) -->
+                        <div class="lg:col-span-3 space-y-3.5 flex flex-col">
+
+                            <!-- PART 6: DATE WIDGET -->
+                            <div class="dash-card rounded-2xl p-4 flex flex-col justify-between gap-2 min-h-[126px]">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2 text-xs text-sky-300 font-semibold">
+                                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                                        </svg>
+                                        <span id="widgetThaiFullDate">กำลังโหลดวันที่...</span>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-0.5">
+                                    <div id="widgetGreeting" class="text-xs text-slate-300">สวัสดีครับ,</div>
+                                    <div class="text-sm sm:text-base font-extrabold text-white truncate">อาจารย์สมศักดิ์ วชิรดุสิต</div>
+                                    <div class="text-[11px] text-sky-300/80">แผนกวิชาช่างไฟฟ้า • อี.เทค</div>
+                                </div>
+                            </div>
+
+                            <!-- PART 9: ACTIVITY FEED (TODAY'S SCHEDULE) -->
+                            <div class="dash-card rounded-2xl p-4 flex-1 flex flex-col justify-between gap-3">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                        <h3 class="text-xs sm:text-sm font-bold text-white">งานประจำวันนี้</h3>
+                                    </div>
+                                    <button type="button" onclick="openActivityModal()"
+                                        class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/35 text-[10px] font-bold text-emerald-200 cursor-pointer">
+                                        + เพิ่มงาน
+                                    </button>
+                                </div>
+
+                                <div id="activityFeedList" class="space-y-2.5 max-h-56 overflow-y-auto dash-scroll pr-1">
+                                    <!-- Populated dynamically -->
+                                </div>
+                            </div>
+
+                            <!-- PART 8 (C): LINE / AREA CHART CARD -->
+                            <div class="dash-card rounded-2xl p-4 flex flex-col justify-between gap-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <span id="lineAccentDot" class="w-2.5 h-2.5 rounded-full bg-violet-400 shrink-0"></span>
+                                        <h3 id="lineChartTitle" class="text-xs sm:text-sm font-bold text-white truncate">Line / Area Chart</h3>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <span id="lineActiveBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-400/25">KPI 01</span>
+                                        <button type="button" onclick="openKpiChartConfigModal(activeKpiIndex)" title="ตั้งค่าข้อมูลจาก Google Sheet"
+                                            class="w-6 h-6 rounded-lg bg-slate-900/80 hover:bg-sky-500/25 border border-sky-400/25 hover:border-sky-400/60 text-sky-300 hover:text-white flex items-center justify-center transition-all cursor-pointer">
+                                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                                                <circle cx="12" cy="12" r="3"></circle>
+                                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="relative w-full h-28 pt-1">
+                                    <canvas id="part8LineCanvas"></canvas>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </main>
+            </div>
+        </section>
+    </div>
+
+    <!-- =================================================================
+         MODAL 1: CHANGE PASSWORD MODAL
+         ================================================================= -->
+    <div id="changePasswordModal" class="view-hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
+        onclick="if(event.target===this) closeChangePasswordModal()">
+        <div class="w-full max-w-md popover-glass rounded-3xl p-6 space-y-4 animate-fade-up">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <h3 class="text-base font-extrabold text-white">เปลี่ยนรหัสผ่านเข้าสู่ระบบ</h3>
+                <button type="button" onclick="closeChangePasswordModal()" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+            </div>
+            <form onsubmit="submitChangePasswordModal(event)" class="space-y-3">
+                <div class="space-y-1">
+                    <label class="block text-xs font-semibold text-sky-200">รหัสผ่านปัจจุบัน</label>
+                    <input type="password" id="modalOldPass" required
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-sky-400/30 text-sm text-white focus:border-sky-400 focus:outline-none">
+                </div>
+                <div class="space-y-1">
+                    <label class="block text-xs font-semibold text-sky-200">รหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)</label>
+                    <input type="password" id="modalNewPass" required minlength="4"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-sky-400/30 text-sm text-white focus:border-sky-400 focus:outline-none">
+                </div>
+                <div class="space-y-1">
+                    <label class="block text-xs font-semibold text-sky-200">ยืนยันรหัสผ่านใหม่</label>
+                    <input type="password" id="modalConfirmPass" required minlength="4"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-sky-400/30 text-sm text-white focus:border-sky-400 focus:outline-none">
+                </div>
+                <p id="modalPassError" class="hidden text-xs text-red-300 bg-red-500/15 border border-red-400/30 rounded-xl px-3 py-2"></p>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeChangePasswordModal()"
+                        class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200 cursor-pointer">ยกเลิก</button>
+                    <button type="submit"
+                        class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold cursor-pointer">บันทึกรหัสผ่านใหม่</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         MODAL 2: PART 7 & PART 8 UNIFIED KPI + GOOGLE SHEET CONFIG
+         ================================================================= -->
+    <div id="kpiChartConfigModal" class="view-hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
+        onclick="if(event.target===this) closeKpiChartConfigModal()">
+        <div class="w-full max-w-2xl max-h-[90vh] flex flex-col popover-glass rounded-3xl overflow-hidden animate-fade-up">
+            <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between shrink-0">
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-white">ตั้งค่าข้อมูลส่วนที่ 7 &amp; 8 (KPI + กราฟจาก Google Sheet)</h3>
+                    <p class="text-xs text-sky-300/80">ข้อมูลที่ตั้งค่าจะแสดงตรงกันทั้งในการ์ด KPI และกราฟ Donut / Bar / Line</p>
+                </div>
+                <button type="button" onclick="closeKpiChartConfigModal()" class="text-slate-400 hover:text-white p-1 cursor-pointer">✕</button>
+            </div>
+
+            <div class="p-6 overflow-y-auto dash-scroll space-y-4">
+                <div class="grid grid-cols-4 gap-2" id="kpiSlotSelectorTabs"></div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2 space-y-1">
+                        <label for="cfgKpiTitle" class="block text-xs font-semibold text-sky-200">ชื่อหัวข้อตัวชี้วัด (แสดงทั้งส่วนที่ 7 และ 8) *</label>
+                        <input type="text" id="cfgKpiTitle" placeholder="เช่น ยอดรับสมัครนักศึกษาใหม่, การส่งแผนการสอน..."
+                            class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-sky-400/30 text-sm text-white focus:border-sky-400 focus:outline-none">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="cfgKpiUnit" class="block text-xs font-semibold text-sky-200">หน่วยนับ</label>
+                        <input type="text" id="cfgKpiUnit" placeholder="เช่น คน, วิชา, งาน"
+                            class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-sky-400/30 text-sm text-white focus:border-sky-400 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Google Sheet Specific Row/Column Fetcher -->
+                <div class="p-4 rounded-2xl bg-sky-950/45 border border-sky-400/25 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-sky-200">ดึงข้อมูลเฉพาะแถวและคอลัมน์จาก Google Sheet</span>
+                        <span class="text-[10px] text-slate-400">แชร์ไฟล์แบบ "ทุกคนที่มีลิงก์ดูได้"</span>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label for="cfgSheetUrl" class="block text-[11px] font-semibold text-slate-300">ลิงก์ Google Sheet (URL)</label>
+                        <input type="url" id="cfgSheetUrl" placeholder="https://docs.google.com/spreadsheets/d/..."
+                            class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-sky-400/30 text-xs sm:text-sm text-white focus:border-sky-400 focus:outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                        <div class="space-y-1">
+                            <label for="cfgSheetName" class="block text-[11px] font-semibold text-slate-300">ชื่อแท็บชีต</label>
+                            <input type="text" id="cfgSheetName" placeholder="เช่น Sheet1"
+                                class="w-full px-2.5 py-2 rounded-xl bg-slate-900/90 border border-sky-400/25 text-xs text-white focus:border-sky-400 focus:outline-none">
+                        </div>
+                        <div class="space-y-1">
+                            <label for="cfgLabelCol" class="block text-[11px] font-semibold text-slate-300">คอลัมน์ชื่อ *</label>
+                            <input type="text" id="cfgLabelCol" value="A" placeholder="A"
+                                class="w-full px-2.5 py-2 rounded-xl bg-slate-900/90 border border-sky-400/25 text-xs text-white uppercase text-center font-bold focus:border-sky-400 focus:outline-none">
+                        </div>
+                        <div class="space-y-1">
+                            <label for="cfgValueCol" class="block text-[11px] font-semibold text-slate-300">คอลัมน์ตัวเลข *</label>
+                            <input type="text" id="cfgValueCol" value="B" placeholder="B"
+                                class="w-full px-2.5 py-2 rounded-xl bg-slate-900/90 border border-sky-400/25 text-xs text-white uppercase text-center font-bold focus:border-sky-400 focus:outline-none">
+                        </div>
+                        <div class="space-y-1">
+                            <label for="cfgStartRow" class="block text-[11px] font-semibold text-slate-300">แถวเริ่ม *</label>
+                            <input type="number" id="cfgStartRow" value="2" min="1"
+                                class="w-full px-2.5 py-2 rounded-xl bg-slate-900/90 border border-sky-400/25 text-xs text-white text-center font-bold focus:border-sky-400 focus:outline-none">
+                        </div>
+                        <div class="space-y-1">
+                            <label for="cfgEndRow" class="block text-[11px] font-semibold text-slate-300">แถวสิ้นสุด *</label>
+                            <input type="number" id="cfgEndRow" value="10" min="1"
+                                class="w-full px-2.5 py-2 rounded-xl bg-slate-900/90 border border-sky-400/25 text-xs text-white text-center font-bold focus:border-sky-400 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <div id="cfgFetchStatus" class="text-[11px] text-slate-300">ระบุคอลัมน์ (เช่น A, B) และแถวที่ต้องการ แล้วกดปุ่มดึงข้อมูล</div>
+                        <button type="button" onclick="fetchGoogleSheetForKpiModal()"
+                            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-md transition-all cursor-pointer">
+                            ดึงข้อมูลจาก Google Sheet
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Editable Rows -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="text-xs font-bold text-sky-200">รายการข้อมูลที่จะแสดงใน KPI และกราฟ</label>
+                        <button type="button" onclick="addManualKpiRow()"
+                            class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/35 text-[11px] font-bold text-sky-200 cursor-pointer">
+                            + เพิ่มแถวข้อมูล
+                        </button>
+                    </div>
+                    <div id="cfgDataRowsContainer" class="space-y-2 max-h-48 overflow-y-auto dash-scroll pr-1"></div>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 border-t border-white/10 flex items-center justify-between gap-2 shrink-0 bg-slate-950/50">
+                <button type="button" onclick="clearCurrentKpiData()"
+                    class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-400/30 text-xs font-semibold text-red-200 cursor-pointer">
+                    ล้างข้อมูลชุดนี้
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeKpiChartConfigModal()"
+                        class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200 cursor-pointer">
+                        ยกเลิก
+                    </button>
+                    <button type="button" onclick="saveKpiChartConfig()"
+                        class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold shadow-md cursor-pointer">
+                        บันทึกและอัปเดต KPI + กราฟ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         MODAL 3: SIDEBAR MENU MANAGER (PART 4 - UNLIMITED URL ITEMS)
+         ================================================================= -->
+    <div id="sidebarManagerModal" class="view-hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
+        onclick="if(event.target===this) closeSidebarManagerModal()">
+        <div class="w-full max-w-lg max-h-[88vh] flex flex-col popover-glass rounded-3xl overflow-hidden animate-fade-up">
+            <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between shrink-0">
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-white">จัดการหัวข้อเมนู Sidebar</h3>
+                    <p class="text-xs text-sky-300/80">เพิ่มหัวข้อและลิงก์ URL เพื่อเปิดไปยังหน้าต่างๆ ได้ไม่จำกัดจำนวน</p>
+                </div>
+                <button type="button" onclick="closeSidebarManagerModal()" class="text-slate-400 hover:text-white p-1 cursor-pointer">✕</button>
+            </div>
+
+            <div class="p-6 overflow-y-auto dash-scroll space-y-5">
+                <form onsubmit="saveSidebarItem(event)" class="p-4 rounded-2xl bg-sky-950/40 border border-sky-400/25 space-y-3">
+                    <input type="hidden" id="sbEditId">
+                    <div class="flex items-center justify-between">
+                        <span id="sbFormHeading" class="text-xs font-bold text-sky-200">+ เพิ่มหัวข้อ Sidebar ใหม่</span>
+                        <button type="button" id="sbCancelEditBtn" onclick="resetSidebarForm()" class="hidden text-[11px] text-slate-300 underline cursor-pointer">ยกเลิกแก้ไข</button>
+                    </div>
+                    <div class="space-y-1">
+                        <label for="sbTitleInput" class="block text-[11px] font-semibold text-slate-300">ชื่อหัวข้อเมนู *</label>
+                        <input type="text" id="sbTitleInput" required placeholder="เช่น ระบบรับสมัคร, ตารางสอน, คลังเอกสาร..."
+                            class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-sky-400/30 text-sm text-white focus:border-sky-400 focus:outline-none">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="sbUrlInput" class="block text-[11px] font-semibold text-slate-300">ลิงก์ปลายทาง (URL) *</label>
+                        <input type="url" id="sbUrlInput" required placeholder="https://..."
+                            class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-sky-400/30 text-sm text-white focus:border-sky-400 focus:outline-none">
+                    </div>
+                    <div class="flex justify-end pt-1">
+                        <button type="submit"
+                            class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold shadow-md cursor-pointer">
+                            บันทึกหัวข้อ Sidebar
+                        </button>
+                    </div>
+                </form>
+
+                <div class="space-y-2">
+                    <div class="text-xs font-bold text-slate-300">รายการหัวข้อ Sidebar ทั้งหมด (<span id="sbModalCount">0</span> รายการ)</div>
+                    <div id="sbManagerList" class="space-y-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         MODAL 4: ADD / EDIT QUICK ACTION LINK (PART 10)
+         ================================================================= -->
+    <div id="quickActionModal" class="view-hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
+        onclick="if(event.target===this) closeQuickActionModal()">
+        <div class="w-full max-w-md popover-glass rounded-3xl p-6 space-y-4 animate-fade-up">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <h3 id="qaModalTitle" class="text-base font-extrabold text-white">+ เพิ่มปุ่มทางลัดงานที่ใช้บ่อย</h3>
+                <button type="button" onclick="closeQuickActionModal()" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+            </div>
+            <form onsubmit="saveQuickAction(event)" class="space-y-3">
+                <input type="hidden" id="qaEditId">
+                <div class="space-y-1">
+                    <label class="block text-xs font-semibold text-sky-200">ชื่อปุ่มทางลัด *</label>
+                    <input type="text" id="qaTitleInput" required placeholder="เช่น ตารางสอน, แจ้งซ่อม, Google Drive"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-sky-400/30 text-sm text-white focus:border-sky-400 focus:outline-none">
+                </div>
+                <div class="space-y-1">
+                    <label class="block text-xs font-semibold text-sky-200">ลิงก์ปลายทาง (URL) *</label>
+                    <input type="url" id="qaUrlInput" required placeholder="https://..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-sky-400/30 text-sm text-white focus:border-sky-400 focus:outline-none">
+                </div>
+                <div class="space-y-1">
+                    <label class="block text-xs font-semibold text-sky-200">โทนสีปุ่ม</label>
+                    <select id="qaColorInput"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-sky-400/30 text-sm text-white focus:border-sky-400 focus:outline-none">
+                        <option value="blue">น้ำเงิน-ฟ้า (Blue)</option>
+                        <option value="emerald">เขียว-มรกต (Emerald)</option>
+                        <option value="purple">ม่วง (Purple)</option>
+                        <option value="amber">ทอง-ส้ม (Amber)</option>
+                        <option value="rose">ชมพู-แดง (Rose)</option>
+                    </select>
+                </div>
+                <div class="flex items-center justify-between pt-2">
+                    <button type="button" id="qaDeleteBtn" onclick="deleteCurrentQuickAction()"
+                        class="hidden px-3.5 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-xs font-semibold text-red-200 cursor-pointer">
+                        ลบปุ่มนี้
+                    </button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" onclick="closeQuickActionModal()"
+                            class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200 cursor-pointer">ยกเลิก</button>
+                        <button type="submit"
+                            class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold cursor-pointer">บันทึกปุ่มทางลัด</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         MODAL 5: ADD DAILY ACTIVITY (PART 9)
+         ================================================================= -->
+    <div id="activityModal" class="view-hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
+        onclick="if(event.target===this) closeActivityModal()">
+        <div class="w-full max-w-md popover-glass rounded-3xl p-6 space-y-4 animate-fade-up">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <h3 class="text-base font-extrabold text-white">+ เพิ่มงานประจำวัน (แจ้งเตือนบนแถบวิ่งด้วย)</h3>
+                <button type="button" onclick="closeActivityModal()" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+            </div>
+            <form onsubmit="saveNewActivity(event)" class="space-y-3">
+                <div class="space-y-1">
+                    <label class="block text-xs font-semibold text-sky-200">ชื่องาน / กิจกรรม *</label>
+                    <input type="text" id="actTitleInput" required placeholder="เช่น ประชุมแผนกวิชาช่างไฟฟ้า"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-sky-400/30 text-sm text-white focus:border-sky-400 focus:outline-none">
+                </div>
+                <div class="space-y-1">
+                    <label class="block text-xs font-semibold text-sky-200">รายละเอียดเพิ่มเติม</label>
+                    <input type="text" id="actDetailInput" placeholder="เช่น ห้องประชุม 1 ชั้น 2"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-sky-400/30 text-sm text-white focus:border-sky-400 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label class="block text-xs font-semibold text-sky-200">เวลา *</label>
+                        <input type="text" id="actTimeInput" required placeholder="เช่น 13:30 น."
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-sky-400/30 text-sm text-white focus:border-sky-400 focus:outline-none">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-xs font-semibold text-sky-200">ระดับความเร่งด่วน</label>
+                        <select id="actTagInput"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-sky-400/30 text-sm text-white focus:border-sky-400 focus:outline-none">
+                            <option value="ด่วน">ด่วน</option>
+                            <option value="วันนี้">วันนี้</option>
+                            <option value="นัดหมาย">นัดหมาย</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeActivityModal()"
+                        class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200 cursor-pointer">ยกเลิก</button>
+                    <button type="submit"
+                        class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">เพิ่มงานวันนี้</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         TOAST NOTIFICATION
+         ================================================================= -->
+    <div id="toast" class="fixed bottom-5 right-5 z-[100] pointer-events-none opacity-0 translate-y-3 transition-all duration-200">
+        <div class="px-4 py-2.5 rounded-xl bg-slate-900/95 border border-sky-400/40 text-white text-xs sm:text-sm font-medium shadow-2xl flex items-center gap-2.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="toastText">บันทึกเรียบร้อย</span>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         APPLICATION JAVASCRIPT
+         ================================================================= -->
+    <script>
+        const AUTH_STORAGE_KEY = 'etech_dark_auth_somsak_v1';
+        const CUSTOM_LOGO_KEY = 'etech_dark_dept_logo_v1';
+        const PROFILE_AVATAR_KEY = 'etech_dark_profile_avatar_v1';
+        const BANNER_CHARS_KEY = 'etech_dark_banner_chars_v1';
+        const BANNER_BG_KEY = 'etech_dark_banner_bg_v1';
+        const QUICK_ACTIONS_KEY = 'etech_dark_quick_actions_v1';
+        const ACTIVITIES_KEY = 'etech_dark_activities_v1';
+        const SIDEBAR_LINKS_KEY = 'etech_dark_sidebar_links_v1';
+        const KPI_DATASETS_KEY = 'etech_dark_kpi_datasets_v1';
+
+        const DEFAULT_ACCOUNT = {
+            name: 'อาจารย์สมศักดิ์ วชิรดุสิต',
+            password: '1234',
+            mustChangePassword: true
+        };
+
+        const DEFAULT_SIDEBAR_LINKS = [];
+
+        const DEFAULT_KPI_DATASETS = [
+            {
+                id: 'KPI1', code: 'KPI 01', title: 'ตัวชี้วัดหลักที่ 1', unit: 'รายการ', theme: 'blue',
+                sheetUrl: '', sheetName: '', labelCol: 'A', valueCol: 'B', startRow: 2, endRow: 10, items: []
+            },
+            {
+                id: 'KPI2', code: 'KPI 02', title: 'ตัวชี้วัดหลักที่ 2', unit: 'รายการ', theme: 'teal',
+                sheetUrl: '', sheetName: '', labelCol: 'A', valueCol: 'B', startRow: 2, endRow: 10, items: []
+            },
+            {
+                id: 'KPI3', code: 'KPI 03', title: 'ตัวชี้วัดหลักที่ 3', unit: 'รายการ', theme: 'purple',
+                sheetUrl: '', sheetName: '', labelCol: 'A', valueCol: 'B', startRow: 2, endRow: 10, items: []
+            },
+            {
+                id: 'KPI4', code: 'KPI 04', title: 'ตัวชี้วัดหลักที่ 4', unit: 'รายการ', theme: 'amber',
+                sheetUrl: '', sheetName: '', labelCol: 'A', valueCol: 'B', startRow: 2, endRow: 10, items: []
+            }
+        ];
+
+        const DEFAULT_QUICK_ACTIONS = [
+            { id: 'QA1', title: 'Google Sheets', url: 'https://sheets.google.com', color: 'emerald' },
+            { id: 'QA2', title: 'Google Drive', url: 'https://drive.google.com', color: 'blue' },
+            { id: 'QA3', title: 'ตารางสอนแผนก', url: 'https://docs.google.com', color: 'purple' },
+            { id: 'QA4', title: 'แบบฟอร์มแจ้งซ่อม', url: 'https://forms.google.com', color: 'amber' }
+        ];
+
+        const DEFAULT_ACTIVITIES = [
+            { id: 'ACT1', title: 'สรุปยอดรับสมัครแผนกวิชาช่างไฟฟ้า', detail: 'ส่งรายงานก่อนประชุมผู้บริหาร', time: '09:30 น.', tag: 'ด่วน' },
+            { id: 'ACT2', title: 'ตรวจเช็คความพร้อมห้องปฏิบัติการไฟฟ้า', detail: 'อาคารปฏิบัติการช่างไฟฟ้า', time: '13:00 น.', tag: 'วันนี้' },
+            { id: 'ACT3', title: 'ติดตามการส่งแผนการสอนประจำภาคเรียน', detail: 'รวบรวมส่งงานวิชาการ', time: '15:30 น.', tag: 'นัดหมาย' }
+        ];
+
+        let notificationsData = [
+            { id: 'N1', title: 'งานด่วน: สรุปยอดรับสมัครรายสัปดาห์', time: 'วันนี้ 09:00 น.', unread: true },
+            { id: 'N2', title: 'แจ้งเตือนตรวจรับแผนการสอน 1/2569', time: 'วันนี้ 10:30 น.', unread: true },
+            { id: 'N3', title: 'อัปเดตลิงก์เอกสาร Google Sheets แผนก', time: 'วันนี้ 11:15 น.', unread: true }
+        ];
+
+        let teacherAccount = { ...DEFAULT_ACCOUNT };
+        let quickActions = [...DEFAULT_QUICK_ACTIONS];
+        let todayActivities = [...DEFAULT_ACTIVITIES];
+        let sidebarLinks = [...DEFAULT_SIDEBAR_LINKS];
+        let kpiDatasets = JSON.parse(JSON.stringify(DEFAULT_KPI_DATASETS));
+        let activeKpiIndex = 0;
+        let editingKpiIndex = 0;
+        let modalTempRows = [];
+        let part8Charts = { donut: null, bar: null, line: null };
+        let toastTimer = null;
+        let clockInterval = null;
+
+        /* =================================================================
+           CLOUD PERSISTENCE HELPERS (GOOGLE APPS SCRIPT + LOCAL FALLBACK)
+           ================================================================= */
+        function isGasBackendAvailable() {
+            return typeof google !== 'undefined' && google.script && google.script.run;
+        }
+
+        function setCloudSyncStatus(mode, text) {
+            const dot = document.getElementById('cloudSyncDot');
+            const lbl = document.getElementById('cloudSyncLabel');
+            if (!dot || !lbl) return;
+
+            if (mode === 'syncing') {
+                dot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-ping';
+                lbl.textContent = text || 'กำลังซิงก์คลาวด์...';
+            } else if (mode === 'saved') {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                lbl.textContent = text || 'ซิงก์ Google Sheet แล้ว';
+            } else if (mode === 'error') {
+                dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+                lbl.textContent = text || 'ซิงก์ไม่สำเร็จ';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                lbl.textContent = text || 'โหมดพรีวิว (ในเครื่อง)';
+            }
+        }
+
+        function syncKeyToCloud(key, valueStr) {
+            if (!isGasBackendAvailable()) {
+                setCloudSyncStatus('local', 'โหมดพรีวิว (ในเครื่อง)');
+                return;
+            }
+            setCloudSyncStatus('syncing', 'กำลังบันทึกขึ้น Sheet...');
+            google.script.run
+                .withSuccessHandler((res) => {
+                    if (res && res.ok) {
+                        setCloudSyncStatus('saved', 'บันทึกบน Sheet แล้ว');
+                    } else {
+                        setCloudSyncStatus('error', 'บันทึกขึ้น Sheet ไม่สำเร็จ');
+                        showToast((res && res.error) || 'บันทึกขึ้น Google Sheet ไม่สำเร็จ');
+                    }
+                })
+                .withFailureHandler((err) => {
+                    setCloudSyncStatus('error', 'เชื่อมต่อ Sheet ไม่ได้');
+                    showToast('เชื่อมต่อ Google Sheet ไม่ได้: ' + (err && err.message ? err.message : ''));
+                })
+                .apiSaveDashboardKey(key, valueStr);
+        }
+
+        function syncAllFromCloud(showFeedback = false) {
+            if (!isGasBackendAvailable()) {
+                setCloudSyncStatus('local', 'โหมดพรีวิว (ในเครื่อง)');
+                if (showFeedback) showToast('กำลังทำงานในโหมดพรีวิว (ติดตั้งบน Apps Script เพื่อซิงก์คลาวด์ถาวร)');
+                return;
+            }
+            setCloudSyncStatus('syncing', 'กำลังโหลดจาก Sheet...');
+            google.script.run
+                .withSuccessHandler((res) => {
+                    if (!res || !res.ok || !res.data) {
+                        setCloudSyncStatus('error', 'โหลดจาก Sheet ไม่สำเร็จ');
+                        if (showFeedback) showToast((res && res.error) || 'โหลดข้อมูลจาก Google Sheet ไม่สำเร็จ');
+                        return;
+                    }
+
+                    const d = res.data;
+                    try {
+                        if (d.account) {
+                            teacherAccount = { ...DEFAULT_ACCOUNT, ...JSON.parse(d.account) };
+                            localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(teacherAccount));
+                            const hintBox = document.getElementById('defaultPassHintBox');
+                            if (hintBox) hintBox.classList.toggle('hidden', !teacherAccount.mustChangePassword);
+                        }
+                        if (d.sidebarLinks) {
+                            const parsed = JSON.parse(d.sidebarLinks);
+                            if (Array.isArray(parsed)) {
+                                sidebarLinks = parsed;
+                                localStorage.setItem(SIDEBAR_LINKS_KEY, JSON.stringify(sidebarLinks));
+                            }
+                        }
+                        if (d.kpiDatasets) {
+                            const parsed = JSON.parse(d.kpiDatasets);
+                            if (Array.isArray(parsed) && parsed.length === 4) {
+                                kpiDatasets = parsed.map((item, idx) => ({
+                                    ...DEFAULT_KPI_DATASETS[idx],
+                                    ...item,
+                                    items: Array.isArray(item.items) ? item.items : []
+                                }));
+                                localStorage.setItem(KPI_DATASETS_KEY, JSON.stringify(kpiDatasets));
+                            }
+                        }
+                        if (d.todayActivities) {
+                            const parsed = JSON.parse(d.todayActivities);
+                            if (Array.isArray(parsed) && parsed.length) {
+                                todayActivities = parsed;
+                                localStorage.setItem(ACTIVITIES_KEY, JSON.stringify(todayActivities));
+                            }
+                        }
+                        if (d.quickActions) {
+                            const parsed = JSON.parse(d.quickActions);
+                            if (Array.isArray(parsed)) {
+                                quickActions = parsed;
+                                localStorage.setItem(QUICK_ACTIONS_KEY, JSON.stringify(quickActions));
+                            }
+                        }
+                        if (d.customLogo) {
+                            applyCustomDeptLogo(d.customLogo);
+                            localStorage.setItem(CUSTOM_LOGO_KEY, d.customLogo);
+                        }
+                        if (d.profileAvatar) {
+                            applyCustomProfileAvatar(d.profileAvatar);
+                            localStorage.setItem(PROFILE_AVATAR_KEY, d.profileAvatar);
+                        }
+                        if (d.bannerChars) {
+                            applyCustomBannerChars(d.bannerChars);
+                            localStorage.setItem(BANNER_CHARS_KEY, d.bannerChars);
+                        }
+                        if (d.bannerBg) {
+                            applyCustomBannerBg(d.bannerBg);
+                            localStorage.setItem(BANNER_BG_KEY, d.bannerBg);
+                        }
+                    } catch (parseErr) {
+                        console.warn('Cloud parse warning:', parseErr);
+                    }
+
+                    renderSidebarLinks();
+                    renderKpiCardsAndCharts();
+                    renderQuickActions();
+                    renderActivityFeedAndTicker();
+                    setCloudSyncStatus('saved', 'ซิงก์ Google Sheet แล้ว');
+                    if (showFeedback) showToast('ซิงก์ข้อมูลล่าสุดจาก Google Sheet เรียบร้อยแล้ว');
+                })
+                .withFailureHandler(() => {
+                    setCloudSyncStatus('error', 'โหลดจาก Sheet ไม่ได้');
+                    if (showFeedback) showToast('ไม่สามารถเชื่อมต่อฐานข้อมูล Google Sheet ได้');
+                })
+                .apiLoadDashboardState();
+        }
+
+        function compressImageFileToDataUrl(file, maxW, maxH, keepPng = false, quality = 0.78) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxW || h > maxH) {
+                            const ratio = Math.min(maxW / w, maxH / h);
+                            w = Math.round(w * ratio);
+                            h = Math.round(h * ratio);
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        const mime = (keepPng && file.type === 'image/png') ? 'image/png' : 'image/jpeg';
+                        resolve(canvas.toDataURL(mime, quality));
+                    };
+                    img.onerror = reject;
+                    img.src = ev.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        /* =================================================================
+           STORAGE & INITIALIZATION
+           ================================================================= */
+        function loadAccount() {
+            try {
+                const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+                if (raw) {
+                    teacherAccount = { ...DEFAULT_ACCOUNT, ...JSON.parse(raw) };
+                }
+            } catch (e) {
+                teacherAccount = { ...DEFAULT_ACCOUNT };
+            }
+            const hintBox = document.getElementById('defaultPassHintBox');
+            if (hintBox) {
+                hintBox.classList.toggle('hidden', !teacherAccount.mustChangePassword);
+            }
+        }
+
+        function saveAccount() {
+            const payload = JSON.stringify(teacherAccount);
+            try { localStorage.setItem(AUTH_STORAGE_KEY, payload); } catch (e) {}
+            syncKeyToCloud('account', payload);
+        }
+
+        function loadAllCustomData() {
+            try {
+                const rawQa = localStorage.getItem(QUICK_ACTIONS_KEY);
+                if (rawQa) {
+                    const parsed = JSON.parse(rawQa);
+                    if (Array.isArray(parsed)) quickActions = parsed;
+                }
+            } catch (e) {}
+
+            try {
+                const rawAct = localStorage.getItem(ACTIVITIES_KEY);
+                if (rawAct) {
+                    const parsed = JSON.parse(rawAct);
+                    if (Array.isArray(parsed) && parsed.length) todayActivities = parsed;
+                }
+            } catch (e) {}
+
+            try {
+                const rawSb = localStorage.getItem(SIDEBAR_LINKS_KEY);
+                if (rawSb) {
+                    const parsed = JSON.parse(rawSb);
+                    if (Array.isArray(parsed)) sidebarLinks = parsed;
+                }
+            } catch (e) {}
+
+            try {
+                const rawKpi = localStorage.getItem(KPI_DATASETS_KEY);
+                if (rawKpi) {
+                    const parsed = JSON.parse(rawKpi);
+                    if (Array.isArray(parsed) && parsed.length === 4) {
+                        kpiDatasets = parsed.map((item, idx) => ({
+                            ...DEFAULT_KPI_DATASETS[idx],
+                            ...item,
+                            items: Array.isArray(item.items) ? item.items : []
+                        }));
+                    }
+                }
+            } catch (e) {}
+
+            // Load Saved Images
+            try {
+                const savedLogo = localStorage.getItem(CUSTOM_LOGO_KEY);
+                if (savedLogo) applyCustomDeptLogo(savedLogo);
+                const savedAvatar = localStorage.getItem(PROFILE_AVATAR_KEY);
+                if (savedAvatar) applyCustomProfileAvatar(savedAvatar);
+                const savedChars = localStorage.getItem(BANNER_CHARS_KEY);
+                if (savedChars) applyCustomBannerChars(savedChars);
+                const savedBannerBg = localStorage.getItem(BANNER_BG_KEY);
+                if (savedBannerBg) applyCustomBannerBg(savedBannerBg);
+            } catch (e) {}
+        }
+
+        function saveQuickActionsStore() {
+            const payload = JSON.stringify(quickActions);
+            try { localStorage.setItem(QUICK_ACTIONS_KEY, payload); } catch (e) {}
+            syncKeyToCloud('quickActions', payload);
+        }
+
+        function saveActivitiesStore() {
+            const payload = JSON.stringify(todayActivities);
+            try { localStorage.setItem(ACTIVITIES_KEY, payload); } catch (e) {}
+            syncKeyToCloud('todayActivities', payload);
+        }
+
+        function saveSidebarLinksStore() {
+            const payload = JSON.stringify(sidebarLinks);
+            try { localStorage.setItem(SIDEBAR_LINKS_KEY, payload); } catch (e) {}
+            syncKeyToCloud('sidebarLinks', payload);
+        }
+
+        function saveKpiDatasetsStore() {
+            const payload = JSON.stringify(kpiDatasets);
+            try { localStorage.setItem(KPI_DATASETS_KEY, payload); } catch (e) {}
+            syncKeyToCloud('kpiDatasets', payload);
+        }
+
+        /* =================================================================
+           PART 1: LOGIN & PASSWORD MANAGEMENT
+           ================================================================= */
+        function fillInitialPassword() {
+            const inp = document.getElementById('loginPasswordInput');
+            if (inp) {
+                inp.value = '1234';
+                inp.focus();
+            }
+        }
+
+        function togglePasswordVisibility(inputId) {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+        }
+
+        function handleTeacherLogin(e) {
+            e.preventDefault();
+            const pw = (document.getElementById('loginPasswordInput').value || '').trim();
+            const errBox = document.getElementById('loginErrorBox');
+
+            if (pw !== teacherAccount.password) {
+                errBox.textContent = 'รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง';
+                errBox.classList.remove('hidden');
+                return;
+            }
+            errBox.classList.add('hidden');
+
+            if (teacherAccount.mustChangePassword) {
+                document.getElementById('loginFormPanel').classList.add('hidden');
+                document.getElementById('forceChangePanel').classList.remove('hidden');
+                document.getElementById('newPassInput').value = '';
+                document.getElementById('confirmPassInput').value = '';
+                document.getElementById('newPassInput').focus();
+                return;
+            }
+
+            enterDashboard();
+        }
+
+        function cancelForceChange() {
+            document.getElementById('forceChangePanel').classList.add('hidden');
+            document.getElementById('loginFormPanel').classList.remove('hidden');
+            document.getElementById('forcePassErrorBox').classList.add('hidden');
+        }
+
+        function handleForceChangePassword(e) {
+            e.preventDefault();
+            const newPw = (document.getElementById('newPassInput').value || '').trim();
+            const confirmPw = (document.getElementById('confirmPassInput').value || '').trim();
+            const errBox = document.getElementById('forcePassErrorBox');
+
+            if (newPw.length < 4) {
+                errBox.textContent = 'รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย 4 ตัวอักษร';
+                errBox.classList.remove('hidden');
+                return;
+            }
+            if (newPw === '1234') {
+                errBox.textContent = 'กรุณาตั้งรหัสผ่านใหม่ที่ไม่ซ้ำกับรหัสเริ่มต้น (1234)';
+                errBox.classList.remove('hidden');
+                return;
+            }
+            if (newPw !== confirmPw) {
+                errBox.textContent = 'การยืนยันรหัสผ่านใหม่ไม่ตรงกัน';
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            errBox.classList.add('hidden');
+            teacherAccount.password = newPw;
+            teacherAccount.mustChangePassword = false;
+            saveAccount();
+
+            const hintBox = document.getElementById('defaultPassHintBox');
+            if (hintBox) hintBox.classList.add('hidden');
+
+            showToast('ตั้งรหัสผ่านใหม่เรียบร้อยแล้ว ยินดีต้อนรับเข้าสู่ระบบ');
+            enterDashboard();
+        }
+
+        function enterDashboard() {
+            document.getElementById('loginView').classList.add('view-hidden');
+            document.getElementById('dashboardView').classList.remove('view-hidden');
+            renderNotifications();
+            renderSidebarLinks();
+            renderKpiCardsAndCharts();
+            renderQuickActions();
+            renderActivityFeedAndTicker();
+            updateThaiClockAndDate();
+        }
+
+        function logoutTeacher() {
+            closeAllHeaderPopovers();
+            document.getElementById('dashboardView').classList.add('view-hidden');
+            document.getElementById('loginView').classList.remove('view-hidden');
+            document.getElementById('forceChangePanel').classList.add('hidden');
+            document.getElementById('loginFormPanel').classList.remove('hidden');
+            document.getElementById('loginPasswordInput').value = '';
+            showToast('ออกจากระบบเรียบร้อยแล้ว');
+        }
+
+        function openChangePasswordModal() {
+            document.getElementById('modalOldPass').value = '';
+            document.getElementById('modalNewPass').value = '';
+            document.getElementById('modalConfirmPass').value = '';
+            document.getElementById('modalPassError').classList.add('hidden');
+            document.getElementById('changePasswordModal').classList.remove('view-hidden');
+        }
+
+        function closeChangePasswordModal() {
+            document.getElementById('changePasswordModal').classList.add('view-hidden');
+        }
+
+        function submitChangePasswordModal(e) {
+            e.preventDefault();
+            const oldPw = (document.getElementById('modalOldPass').value || '').trim();
+            const newPw = (document.getElementById('modalNewPass').value || '').trim();
+            const confPw = (document.getElementById('modalConfirmPass').value || '').trim();
+            const errEl = document.getElementById('modalPassError');
+
+            if (oldPw !== teacherAccount.password) {
+                errEl.textContent = 'รหัสผ่านปัจจุบันไม่ถูกต้อง';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            if (newPw.length < 4) {
+                errEl.textContent = 'รหัสผ่านใหม่ต้องยาวอย่างน้อย 4 ตัวอักษร';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            if (newPw !== confPw) {
+                errEl.textContent = 'การยืนยันรหัสผ่านใหม่ไม่ตรงกัน';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            teacherAccount.password = newPw;
+            teacherAccount.mustChangePassword = false;
+            saveAccount();
+            closeChangePasswordModal();
+            showToast('เปลี่ยนรหัสผ่านเรียบร้อยแล้ว');
+        }
+
+        function resetPasswordToDefault() {
+            teacherAccount = { ...DEFAULT_ACCOUNT };
+            saveAccount();
+            const hintBox = document.getElementById('defaultPassHintBox');
+            if (hintBox) hintBox.classList.remove('hidden');
+            showToast('รีเซ็ตรหัสผ่านกลับเป็น 1234 แล้ว');
+        }
+
+        /* =================================================================
+           PART 2: HEADER SEARCH, NOTIFICATIONS, PROFILE & IMAGE UPLOADS
+           ================================================================= */
+        function toggleHeaderPopover(id) {
+            const target = document.getElementById(id);
+            const wasHidden = target.classList.contains('hidden');
+            closeAllHeaderPopovers();
+            if (wasHidden) target.classList.remove('hidden');
+        }
+
+        function closeAllHeaderPopovers() {
+            ['notifPopover', 'profilePopover', 'headerSearchDropdown'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+        }
+
+        function handleHeaderSearch(query) {
+            const q = String(query || '').trim().toLowerCase();
+            const dd = document.getElementById('headerSearchDropdown');
+            if (!q) {
+                dd.classList.add('hidden');
+                return;
+            }
+
+            const results = [];
+            kpiDatasets.forEach((k, idx) => {
+                if (k.title.toLowerCase().includes(q) || k.code.toLowerCase().includes(q)) {
+                    results.push({ label: `${k.code}: ${k.title}`, sub: 'KPI & กราฟ', action: () => { selectActiveKpi(idx); closeAllHeaderPopovers(); } });
+                }
+            });
+            sidebarLinks.forEach(s => {
+                if (s.title.toLowerCase().includes(q)) {
+                    results.push({ label: s.title, sub: 'เมนู Sidebar', url: s.url });
+                }
+            });
+            quickActions.forEach(a => {
+                if (a.title.toLowerCase().includes(q)) {
+                    results.push({ label: a.title, sub: 'ปุ่มทางลัด', url: a.url });
+                }
+            });
+
+            if (!results.length) {
+                dd.innerHTML = `<div class="px-3 py-2 text-xs text-slate-400">ไม่พบรายการที่ตรงกับ "${escapeHtml(query)}"</div>`;
+            } else {
+                dd.innerHTML = results.slice(0, 6).map((r, i) => r.url
+                    ? `<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer" onclick="closeAllHeaderPopovers()"
+                        class="block px-3 py-2 rounded-xl hover:bg-white/10 transition-all">
+                        <div class="text-xs font-bold text-white truncate">${escapeHtml(r.label)}</div>
+                        <div class="text-[10px] text-sky-300">${escapeHtml(r.sub)}</div>
+                       </a>`
+                    : `<button type="button" onclick="window.__searchActions[${i}]()"
+                        class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 transition-all cursor-pointer">
+                        <div class="text-xs font-bold text-white truncate">${escapeHtml(r.label)}</div>
+                        <div class="text-[10px] text-sky-300">${escapeHtml(r.sub)}</div>
+                       </button>`
+                ).join('');
+                window.__searchActions = results.map(r => r.action || (() => {}));
+            }
+            dd.classList.remove('hidden');
+        }
+
+        function renderNotifications() {
+            const listEl = document.getElementById('notifListContainer');
+            const badgeEl = document.getElementById('notifBadgeCount');
+            const unreadCount = notificationsData.filter(n => n.unread).length;
+            if (badgeEl) {
+                badgeEl.textContent = unreadCount;
+                badgeEl.classList.toggle('hidden', unreadCount === 0);
+            }
+            if (!listEl) return;
+            listEl.innerHTML = notificationsData.map(n => `
+                <div class="p-2.5 rounded-xl ${n.unread ? 'bg-sky-500/15 border border-sky-400/25' : 'bg-white/5 border border-white/5'}">
+                    <div class="text-xs font-semibold text-white">${escapeHtml(n.title)}</div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(n.time)}</div>
+                </div>
+            `).join('');
+        }
+
+        function markAllNotifsRead() {
+            notificationsData = notificationsData.map(n => ({ ...n, unread: false }));
+            renderNotifications();
+            showToast('อ่านการแจ้งเตือนทั้งหมดแล้ว');
+        }
+        async function handleDeptLogoUpload(ev) {
+            const file = ev.target.files && ev.target.files[0];
+            if (!file) return;
+            try {
+                const dataUrl = await compressImageFileToDataUrl(file, 420, 420, true, 0.82);
+                applyCustomDeptLogo(dataUrl);
+                try { localStorage.setItem(CUSTOM_LOGO_KEY, dataUrl); } catch (err) {}
+                syncKeyToCloud('customLogo', dataUrl);
+                showToast('อัปเดตและบันทึกโลโก้แผนกเรียบร้อยแล้ว');
+            } catch (err) {
+                showToast('ไม่สามารถอ่านไฟล์รูปภาพนี้ได้');
+            }
+            ev.target.value = '';
+        }
+
+        function applyCustomDeptLogo(dataUrl) {
+            [
+                ['loginMainCustomLogo', 'loginMainDefaultLogo'],
+                ['loginBgCustomLogo', 'loginBgDefaultLogo'],
+                ['headerCustomLogoImg', 'headerDefaultLogoSvg'],
+                ['sidebarCustomLogoImg', 'sidebarDefaultLogoSvg']
+            ].forEach(([imgId, svgId]) => {
+                const img = document.getElementById(imgId);
+                const svg = document.getElementById(svgId);
+                if (img && svg) {
+                    img.src = dataUrl;
+                    img.classList.remove('hidden');
+                    svg.classList.add('hidden');
+                }
+            });
+        }
+        async function handleProfileAvatarUpload(ev) {
+            const file = ev.target.files && ev.target.files[0];
+            if (!file) return;
+            try {
+                const dataUrl = await compressImageFileToDataUrl(file, 320, 320, false, 0.8);
+                applyCustomProfileAvatar(dataUrl);
+                try { localStorage.setItem(PROFILE_AVATAR_KEY, dataUrl); } catch (err) {}
+                syncKeyToCloud('profileAvatar', dataUrl);
+                showToast('อัปเดตและบันทึกรูปโปรไฟล์เรียบร้อยแล้ว');
+            } catch (err) {
+                showToast('ไม่สามารถอ่านไฟล์รูปภาพนี้ได้');
+            }
+            ev.target.value = '';
+        }
+
+        function applyCustomProfileAvatar(dataUrl) {
+            const img = document.getElementById('headerProfileAvatarImg');
+            const fb = document.getElementById('headerProfileAvatarFallback');
+            if (img && fb) {
+                img.src = dataUrl;
+                img.classList.remove('hidden');
+                fb.classList.add('hidden');
+            }
+        }
+        async function handleBannerCharsUpload(ev) {
+            const file = ev.target.files && ev.target.files[0];
+            if (!file) return;
+            try {
+                const dataUrl = await compressImageFileToDataUrl(file, 720, 360, true, 0.82);
+                applyCustomBannerChars(dataUrl);
+                try { localStorage.setItem(BANNER_CHARS_KEY, dataUrl); } catch (err) {}
+                syncKeyToCloud('bannerChars', dataUrl);
+                showToast('อัปเดตและบันทึกภาพตัวละครแบนเนอร์เรียบร้อยแล้ว');
+            } catch (err) {
+                showToast('ไม่สามารถอ่านไฟล์รูปภาพนี้ได้');
+            }
+            ev.target.value = '';
+        }
+
+        function applyCustomBannerChars(dataUrl) {
+            const img = document.getElementById('bannerCustomCharsImg');
+            const svg = document.getElementById('bannerDefaultCharsSvg');
+            if (img && svg) {
+                img.src = dataUrl;
+                img.classList.remove('hidden');
+                svg.classList.add('hidden');
+            }
+        }
+        async function handleBannerBgUpload(ev) {
+            const file = ev.target.files && ev.target.files[0];
+            if (!file) return;
+            try {
+                const dataUrl = await compressImageFileToDataUrl(file, 1280, 480, false, 0.78);
+                applyCustomBannerBg(dataUrl);
+                try { localStorage.setItem(BANNER_BG_KEY, dataUrl); } catch (err) {}
+                syncKeyToCloud('bannerBg', dataUrl);
+                showToast('อัปเดตและบันทึกรูปพื้นหลัง Welcome Banner เรียบร้อยแล้ว');
+            } catch (err) {
+                showToast('ไม่สามารถอ่านไฟล์รูปภาพนี้ได้');
+            }
+            ev.target.value = '';
+        }
+
+        function applyCustomBannerBg(dataUrl) {
+            const img = document.getElementById('bannerCustomBgImg');
+            const svg = document.getElementById('bannerDefaultBgSvg');
+            if (img && svg) {
+                img.src = dataUrl;
+                img.classList.remove('hidden');
+                svg.classList.add('hidden');
+            }
+        }
+
+        /* =================================================================
+           PART 3 & PART 6: THAI BUDDHIST DATE & REAL-TIME CLOCK
+           ================================================================= */
+        function updateThaiClockAndDate() {
+            const now = new Date();
+            const thaiMonthsShort = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+            const thaiDays = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+
+            // Convert to Thailand Time (UTC+7)
+            const thStr = now.toLocaleString('en-US', { timeZone: 'Asia/Bangkok' });
+            const thDate = new Date(thStr);
+
+            const dd = String(thDate.getDate()).padStart(2, '0');
+            const mm = String(thDate.getMonth() + 1).padStart(2, '0');
+            const yyyyBE = thDate.getFullYear() + 543;
+            const hh = String(thDate.getHours()).padStart(2, '0');
+            const mi = String(thDate.getMinutes()).padStart(2, '0');
+            const ss = String(thDate.getSeconds()).padStart(2, '0');
+
+            const tickerDate = document.getElementById('tickerThaiDate');
+            const tickerTime = document.getElementById('tickerThaiTime');
+            if (tickerDate) tickerDate.textContent = `${dd}/${mm}/${yyyyBE}`;
+            if (tickerTime) tickerTime.textContent = `${hh}:${mi}:${ss} น.`;
+
+            const widgetDate = document.getElementById('widgetThaiFullDate');
+            if (widgetDate) {
+                widgetDate.textContent = `วัน${thaiDays[thDate.getDay()]}ที่ ${thDate.getDate()} ${thaiMonthsShort[thDate.getMonth()]} ${yyyyBE}`;
+            }
+
+            const greetEl = document.getElementById('widgetGreeting');
+            if (greetEl) {
+                const hr = thDate.getHours();
+                if (hr < 12) greetEl.textContent = 'สวัสดีตอนเช้า,';
+                else if (hr < 17) greetEl.textContent = 'สวัสดีตอนบ่าย,';
+                else greetEl.textContent = 'สวัสดีตอนเย็น,';
+            }
+        }
+
+        /* =================================================================
+           PART 4: DYNAMIC UNLIMITED SIDEBAR MENU MANAGER
+           ================================================================= */
+        function renderSidebarLinks() {
+            const listEl = document.getElementById('sidebarLinksList');
+            const countEl = document.getElementById('sidebarLinkCount');
+            if (!listEl) return;
+            if (countEl) countEl.textContent = sidebarLinks.length;
+
+            if (!sidebarLinks.length) {
+                listEl.innerHTML = `
+                    <div class="rounded-xl border border-dashed border-sky-400/20 bg-slate-900/35 px-3 py-4 text-center space-y-1.5">
+                        <div class="text-[11px] text-slate-400">ยังไม่มีหัวข้อเมนู</div>
+                        <button type="button" onclick="openSidebarManagerModal()"
+                            class="text-[10px] font-bold text-sky-300 hover:text-sky-200 underline cursor-pointer">
+                            กดปุ่มเฟืองเพื่อเพิ่มลิงก์
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = sidebarLinks.map(item => `
+                <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer"
+                    title="${escapeHtml(item.title)} (${escapeHtml(item.url)})"
+                    class="group w-full px-3 py-2 rounded-xl bg-slate-900/45 hover:bg-sky-500/20 border border-sky-400/15 hover:border-sky-400/45 text-slate-200 hover:text-white text-xs font-medium flex items-center justify-between gap-2 transition-all">
+                    <span class="flex items-center gap-2 min-w-0">
+                        <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0 group-hover:scale-125 transition-transform"></span>
+                        <span class="truncate">${escapeHtml(item.title)}</span>
+                    </span>
+                    <svg class="w-3 h-3 text-sky-300/60 group-hover:text-sky-200 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                    </svg>
+                </a>
+            `).join('');
+        }
+
+        function openSidebarManagerModal() {
+            resetSidebarForm();
+            renderSidebarManagerList();
+            document.getElementById('sidebarManagerModal').classList.remove('view-hidden');
+        }
+
+        function closeSidebarManagerModal() {
+            document.getElementById('sidebarManagerModal').classList.add('view-hidden');
+        }
+
+        function resetSidebarForm() {
+            document.getElementById('sbEditId').value = '';
+            document.getElementById('sbTitleInput').value = '';
+            document.getElementById('sbUrlInput').value = '';
+            document.getElementById('sbFormHeading').textContent = '+ เพิ่มหัวข้อ Sidebar ใหม่';
+            document.getElementById('sbCancelEditBtn').classList.add('hidden');
+        }
+
+        function renderSidebarManagerList() {
+            const listEl = document.getElementById('sbManagerList');
+            const countEl = document.getElementById('sbModalCount');
+            if (countEl) countEl.textContent = sidebarLinks.length;
+            if (!listEl) return;
+
+            if (!sidebarLinks.length) {
+                listEl.innerHTML = `<div class="py-6 text-center text-xs text-slate-400 border border-dashed border-white/10 rounded-xl">ยังไม่มีรายการเมนู Sidebar</div>`;
+                return;
+            }
+
+            listEl.innerHTML = sidebarLinks.map((item, idx) => `
+                <div class="p-3 rounded-xl bg-slate-900/70 border border-white/10 flex items-center justify-between gap-2.5">
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs font-bold text-white truncate">${idx + 1}. ${escapeHtml(item.title)}</div>
+                        <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer"
+                            class="text-[11px] text-sky-300/80 hover:underline truncate block">${escapeHtml(item.url)}</a>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="editSidebarItem('${item.id}')"
+                            class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/35 text-[11px] font-semibold text-amber-200 cursor-pointer">แก้ไข</button>
+                        <button type="button" onclick="deleteSidebarItem('${item.id}')"
+                            class="px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 border border-red-400/35 text-[11px] font-semibold text-red-200 cursor-pointer">ลบ</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function saveSidebarItem(e) {
+            if (e) e.preventDefault();
+            const editId = document.getElementById('sbEditId').value;
+            const title = (document.getElementById('sbTitleInput').value || '').trim();
+            const url = (document.getElementById('sbUrlInput').value || '').trim();
+            if (!title || !url) return;
+
+            if (editId) {
+                const idx = sidebarLinks.findIndex(x => x.id === editId);
+                if (idx !== -1) sidebarLinks[idx] = { ...sidebarLinks[idx], title, url };
+                showToast('อัปเดตหัวข้อ Sidebar เรียบร้อยแล้ว');
+            } else {
+                sidebarLinks.push({ id: 'SB' + Date.now(), title, url });
+                showToast('เพิ่มหัวข้อ Sidebar เรียบร้อยแล้ว');
+            }
+            saveSidebarLinksStore();
+            resetSidebarForm();
+            renderSidebarLinks();
+            renderSidebarManagerList();
+        }
+
+        function editSidebarItem(id) {
+            const found = sidebarLinks.find(x => x.id === id);
+            if (!found) return;
+            document.getElementById('sbEditId').value = found.id;
+            document.getElementById('sbTitleInput').value = found.title;
+            document.getElementById('sbUrlInput').value = found.url;
+            document.getElementById('sbFormHeading').textContent = 'แก้ไขหัวข้อ Sidebar';
+            document.getElementById('sbCancelEditBtn').classList.remove('hidden');
+        }
+
+        function deleteSidebarItem(id) {
+            sidebarLinks = sidebarLinks.filter(x => x.id !== id);
+            saveSidebarLinksStore();
+            renderSidebarLinks();
+            renderSidebarManagerList();
+            showToast('ลบหัวข้อ Sidebar เรียบร้อยแล้ว');
+        }
+
+        /* =================================================================
+           PART 7 & PART 8: SYNCHRONIZED KPI CARDS + DONUT / BAR / LINE CHARTS
+           ================================================================= */
+        const KPI_THEMES = {
+            blue: {
+                cardCls: 'kpi-card-blue',
+                iconBox: 'bg-sky-500/25 border-sky-300/40 text-sky-200',
+                badgeCls: 'bg-sky-400/15 text-sky-200 border-sky-400/25',
+                labelCls: 'text-sky-100/85',
+                sparkColor: '#38BDF8',
+                dotCls: 'bg-sky-400',
+                iconSvg: `<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path>`
+            },
+            teal: {
+                cardCls: 'kpi-card-teal',
+                iconBox: 'bg-teal-500/25 border-teal-300/40 text-teal-200',
+                badgeCls: 'bg-teal-400/15 text-teal-200 border-teal-400/25',
+                labelCls: 'text-teal-100/85',
+                sparkColor: '#2DD4BF',
+                dotCls: 'bg-teal-400',
+                iconSvg: `<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline>`
+            },
+            purple: {
+                cardCls: 'kpi-card-purple',
+                iconBox: 'bg-violet-500/25 border-violet-300/40 text-violet-200',
+                badgeCls: 'bg-violet-400/15 text-violet-200 border-violet-400/25',
+                labelCls: 'text-violet-100/85',
+                sparkColor: '#A78BFA',
+                dotCls: 'bg-violet-400',
+                iconSvg: `<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line>`
+            },
+            amber: {
+                cardCls: 'kpi-card-amber',
+                iconBox: 'bg-amber-500/25 border-amber-300/40 text-amber-200',
+                badgeCls: 'bg-amber-400/15 text-amber-200 border-amber-400/25',
+                labelCls: 'text-amber-100/85',
+                sparkColor: '#FBBF24',
+                dotCls: 'bg-amber-400',
+                iconSvg: `<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>`
+            }
+        };
+
+        const DARK_CHART_PALETTE = ['#38BDF8', '#A78BFA', '#2DD4BF', '#FBBF24', '#F472B6', '#60A5FA', '#34D399', '#FB923C'];
+
+        function selectActiveKpi(idx) {
+            activeKpiIndex = idx;
+            renderKpiCardsAndCharts();
+        }
+
+        function renderKpiCardsAndCharts() {
+            const container = document.getElementById('kpiCardsContainer');
+            if (!container) return;
+
+            container.innerHTML = kpiDatasets.map((kpi, idx) => {
+                const th = KPI_THEMES[kpi.theme] || KPI_THEMES.blue;
+                const isSelected = idx === activeKpiIndex;
+                const hasData = Array.isArray(kpi.items) && kpi.items.length > 0;
+                const totalVal = hasData ? kpi.items.reduce((s, r) => s + Number(r.value || 0), 0) : null;
+                const displayVal = hasData ? totalVal.toLocaleString() : '--';
+                const subText = hasData ? `${kpi.items.length} รายการ • ${kpi.unit || 'รายการ'}` : 'กดปุ่มเฟืองเพื่อดึงจาก Sheet';
+
+                return `
+                    <div onclick="selectActiveKpi(${idx})"
+                        class="${th.cardCls} ${isSelected ? 'kpi-card-active' : ''} rounded-2xl p-3.5 flex flex-col justify-between gap-2 cursor-pointer transition-all relative">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="w-10 h-10 rounded-xl border ${th.iconBox} flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${th.iconSvg}</svg>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${th.badgeCls}">${escapeHtml(kpi.code)}</span>
+                                <button type="button" onclick="event.stopPropagation(); openKpiChartConfigModal(${idx});" title="ตั้งค่าข้อมูล ${escapeHtml(kpi.code)} จาก Google Sheet"
+                                    class="w-6 h-6 rounded-lg bg-slate-950/60 hover:bg-white/20 border border-white/15 text-slate-200 hover:text-white flex items-center justify-center transition-all cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-semibold ${th.labelCls} truncate">${escapeHtml(kpi.title)}</div>
+                            <div class="flex items-baseline gap-1.5 mt-0.5">
+                                <span class="text-2xl font-extrabold text-white tracking-tight">${displayVal}</span>
+                                <span class="text-[10px] text-slate-300/80 truncate">${escapeHtml(subText)}</span>
+                            </div>
+                        </div>
+                        <svg class="w-full h-4 opacity-75" viewBox="0 0 120 20" fill="none">
+                            <path d="M2 15 Q20 5 38 12 T74 8 T104 13 T118 5" stroke="${th.sparkColor}" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                `;
+            }).join('');
+
+            renderPart8ChartsForActiveKpi();
+        }
+
+        function renderPart8ChartsForActiveKpi() {
+            const active = kpiDatasets[activeKpiIndex] || kpiDatasets[0];
+            const th = KPI_THEMES[active.theme] || KPI_THEMES.blue;
+            const hasData = Array.isArray(active.items) && active.items.length > 0;
+
+            document.getElementById('donutChartTitle').textContent = `สัดส่วน: ${active.title}`;
+            document.getElementById('barChartTitle').textContent = `กราฟแท่ง: ${active.title}`;
+            document.getElementById('lineChartTitle').textContent = `แนวโน้ม: ${active.title}`;
+            document.getElementById('donutActiveBadge').textContent = active.code;
+            document.getElementById('barActiveBadge').textContent = active.code;
+            document.getElementById('lineActiveBadge').textContent = active.code;
+
+            ['donutAccentDot', 'barAccentDot', 'lineAccentDot'].forEach(id => {
+                const dot = document.getElementById(id);
+                if (dot) dot.className = `w-2.5 h-2.5 rounded-full ${th.dotCls} shrink-0`;
+            });
+
+            const items = hasData
+                ? active.items
+                : [
+                    { label: 'รายการที่ 1', value: 0 },
+                    { label: 'รายการที่ 2', value: 0 },
+                    { label: 'รายการที่ 3', value: 0 },
+                    { label: 'รายการที่ 4', value: 0 }
+                ];
+
+            const labels = items.map(x => x.label);
+            const values = items.map(x => Number(x.value || 0));
+            const total = values.reduce((s, v) => s + v, 0);
+            const colors = items.map((_, i) => DARK_CHART_PALETTE[i % DARK_CHART_PALETTE.length]);
+
+            document.getElementById('donutCenterTotal').textContent = hasData ? total.toLocaleString() : '--';
+            const legendEl = document.getElementById('donutLegendList');
+            if (legendEl) {
+                if (!hasData) {
+                    legendEl.innerHTML = `<div class="text-[11px] text-slate-400 leading-relaxed">ยังไม่มีข้อมูลสำหรับ <strong>${escapeHtml(active.title)}</strong><br>กดปุ่มเฟือง (⚙️) เพื่อดึงจาก Google Sheet</div>`;
+                } else {
+                    legendEl.innerHTML = items.map((it, idx) => {
+                        const pct = total > 0 ? ((Number(it.value || 0) / total) * 100).toFixed(1) : '0.0';
+                        return `
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="flex items-center gap-1.5 truncate">
+                                    <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${colors[idx]};"></span>
+                                    <span class="truncate">${escapeHtml(it.label)}</span>
+                                </span>
+                                <span class="font-bold text-white shrink-0">${Number(it.value || 0).toLocaleString()} <span class="text-sky-300 font-normal">(${pct}%)</span></span>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            if (typeof Chart === 'undefined') return;
+
+            ['donut', 'bar', 'line'].forEach(k => {
+                if (part8Charts[k]) {
+                    part8Charts[k].destroy();
+                    part8Charts[k] = null;
+                }
+            });
+
+            const donutCanvas = document.getElementById('part8DonutCanvas');
+            if (donutCanvas) {
+                part8Charts.donut = new Chart(donutCanvas.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels,
+                        datasets: [{
+                            data: hasData ? values : [1],
+                            backgroundColor: hasData ? colors : ['rgba(148,163,184,0.18)'],
+                            borderColor: '#071430',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '68%',
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                enabled: hasData,
+                                callbacks: {
+                                    label: (ctx) => {
+                                        const pct = total > 0 ? ((ctx.parsed / total) * 100).toFixed(1) : '0.0';
+                                        return ` ${ctx.label}: ${ctx.parsed.toLocaleString()} ${active.unit || ''} (${pct}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const barCanvas = document.getElementById('part8BarCanvas');
+            if (barCanvas) {
+                part8Charts.bar = new Chart(barCanvas.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: active.title,
+                            data: values,
+                            backgroundColor: colors,
+                            borderRadius: 7,
+                            maxBarThickness: 36
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                enabled: hasData,
+                                callbacks: { label: (ctx) => ` ${ctx.parsed.y.toLocaleString()} ${active.unit || ''}` }
+                            }
+                        },
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: 'rgba(148,163,184,0.1)' }, ticks: { color: '#94A3B8', font: { family: 'Prompt', size: 10 } } },
+                            x: { grid: { display: false }, ticks: { color: '#CBD5E1', font: { family: 'Prompt', size: 10 } } }
+                        }
+                    }
+                });
+            }
+
+            const lineCanvas = document.getElementById('part8LineCanvas');
+            if (lineCanvas) {
+                const lineCtx = lineCanvas.getContext('2d');
+                const areaGrad = lineCtx.createLinearGradient(0, 0, 0, 110);
+                areaGrad.addColorStop(0, `${th.sparkColor}55`);
+                areaGrad.addColorStop(1, `${th.sparkColor}00`);
+
+                part8Charts.line = new Chart(lineCtx, {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: active.title,
+                            data: values,
+                            borderColor: th.sparkColor,
+                            backgroundColor: areaGrad,
+                            fill: true,
+                            tension: 0.38,
+                            pointRadius: hasData ? 3.5 : 0,
+                            pointBackgroundColor: '#E0F2FE',
+                            borderWidth: 2.2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                enabled: hasData,
+                                callbacks: { label: (ctx) => ` ${ctx.parsed.y.toLocaleString()} ${active.unit || ''}` }
+                            }
+                        },
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: 'rgba(148,163,184,0.08)' }, ticks: { color: '#94A3B8', font: { family: 'Prompt', size: 9 }, maxTicksLimit: 4 } },
+                            x: { grid: { display: false }, ticks: { color: '#CBD5E1', font: { family: 'Prompt', size: 9 } } }
+                        }
+                    }
+                });
+            }
+        }
+
+        /* =================================================================
+           KPI + GOOGLE SHEET ROW/COLUMN PICKER MODAL
+           ================================================================= */
+        function openKpiChartConfigModal(idx = 0) {
+            editingKpiIndex = idx;
+            loadKpiIntoModal(idx);
+            document.getElementById('kpiChartConfigModal').classList.remove('view-hidden');
+        }
+
+        function closeKpiChartConfigModal() {
+            document.getElementById('kpiChartConfigModal').classList.add('view-hidden');
+        }
+
+        function loadKpiIntoModal(idx) {
+            editingKpiIndex = idx;
+            const kpi = kpiDatasets[idx];
+
+            const tabsEl = document.getElementById('kpiSlotSelectorTabs');
+            tabsEl.innerHTML = kpiDatasets.map((k, i) => `
+                <button type="button" onclick="loadKpiIntoModal(${i})"
+                    class="py-2 px-2 rounded-xl text-xs font-bold border transition-all cursor-pointer truncate ${i === idx
+                        ? 'bg-sky-500/25 border-sky-400 text-white shadow-sm'
+                        : 'bg-slate-900/60 border-white/10 text-slate-400 hover:text-white'}">
+                    ${escapeHtml(k.code)}
+                </button>
+            `).join('');
+
+            document.getElementById('cfgKpiTitle').value = kpi.title || '';
+            document.getElementById('cfgKpiUnit').value = kpi.unit || 'รายการ';
+            document.getElementById('cfgSheetUrl').value = kpi.sheetUrl || '';
+            document.getElementById('cfgSheetName').value = kpi.sheetName || '';
+            document.getElementById('cfgLabelCol').value = kpi.labelCol || 'A';
+            document.getElementById('cfgValueCol').value = kpi.valueCol || 'B';
+            document.getElementById('cfgStartRow').value = kpi.startRow || 2;
+            document.getElementById('cfgEndRow').value = kpi.endRow || 10;
+            document.getElementById('cfgFetchStatus').textContent = 'ระบุคอลัมน์ (เช่น A, B) และแถวที่ต้องการ แล้วกดปุ่มดึงข้อมูล';
+            document.getElementById('cfgFetchStatus').className = 'text-[11px] text-slate-300';
+
+            modalTempRows = (kpi.items || []).map(r => ({ label: r.label, value: r.value }));
+            renderModalDataRows();
+        }
+
+        function renderModalDataRows() {
+            const box = document.getElementById('cfgDataRowsContainer');
+            if (!box) return;
+            if (!modalTempRows.length) {
+                box.innerHTML = `<div class="py-5 text-center text-xs text-slate-400 border border-dashed border-white/10 rounded-xl">ยังไม่มีแถวข้อมูล กด "ดึงข้อมูลจาก Google Sheet" หรือกด "+ เพิ่มแถวข้อมูล"</div>`;
+                return;
+            }
+            box.innerHTML = modalTempRows.map((row, idx) => `
+                <div class="flex items-center gap-2">
+                    <span class="w-5 text-[11px] text-slate-400 text-center shrink-0">${idx + 1}</span>
+                    <input type="text" value="${escapeHtml(row.label)}" oninput="modalTempRows[${idx}].label = this.value"
+                        placeholder="ชื่อรายการ..."
+                        class="flex-1 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-sky-400/25 text-xs text-white focus:border-sky-400 focus:outline-none">
+                    <input type="number" step="any" value="${row.value}" oninput="modalTempRows[${idx}].value = Number(this.value) || 0"
+                        placeholder="ตัวเลข"
+                        class="w-28 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-sky-400/25 text-xs text-white text-right font-bold focus:border-sky-400 focus:outline-none">
+                    <button type="button" onclick="removeManualKpiRow(${idx})"
+                        class="w-7 h-7 rounded-lg bg-red-500/15 hover:bg-red-500/30 text-red-300 text-xs flex items-center justify-center shrink-0 cursor-pointer">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function addManualKpiRow() {
+            modalTempRows.push({ label: `รายการที่ ${modalTempRows.length + 1}`, value: 0 });
+            renderModalDataRows();
+        }
+
+        function removeManualKpiRow(idx) {
+            modalTempRows.splice(idx, 1);
+            renderModalDataRows();
+        }
+
+        function colLetterToIndex(letter) {
+            const s = String(letter || 'A').trim().toUpperCase().replace(/[^A-Z]/g, '');
+            if (!s) return 0;
+            let idx = 0;
+            for (let i = 0; i < s.length; i++) {
+                idx = idx * 26 + (s.charCodeAt(i) - 64);
+            }
+            return Math.max(0, idx - 1);
+        }
+
+        function parseNumericVal(v) {
+            if (typeof v === 'number' && !isNaN(v)) return v;
+            if (v === null || v === undefined) return NaN;
+            const cleaned = String(v).replace(/[,%\s฿]/g, '').trim();
+            if (!cleaned) return NaN;
+            const n = Number(cleaned);
+            return isNaN(n) ? NaN : n;
+        }
+
+        async function fetchGoogleSheetForKpiModal() {
+            const url = (document.getElementById('cfgSheetUrl').value || '').trim();
+            const sheetName = (document.getElementById('cfgSheetName').value || '').trim();
+            const labelColLetter = (document.getElementById('cfgLabelCol').value || 'A').trim().toUpperCase();
+            const valueColLetter = (document.getElementById('cfgValueCol').value || 'B').trim().toUpperCase();
+            const startRow = Math.max(1, parseInt(document.getElementById('cfgStartRow').value, 10) || 2);
+            const endRow = Math.max(startRow, parseInt(document.getElementById('cfgEndRow').value, 10) || startRow + 8);
+            const statusEl = document.getElementById('cfgFetchStatus');
+
+            if (!url) {
+                statusEl.textContent = 'กรุณาวางลิงก์ Google Sheet ก่อนกดดึงข้อมูล';
+                statusEl.className = 'text-[11px] text-amber-300 font-semibold';
+                return;
+            }
+
+            const idMatch = url.match(/\/d\/([a-zA-Z0-9-_]+)/);
+            if (!idMatch) {
+                statusEl.textContent = 'รูปแบบลิงก์ Google Sheet ไม่ถูกต้อง';
+                statusEl.className = 'text-[11px] text-red-300 font-semibold';
+                return;
+            }
+
+            statusEl.textContent = 'กำลังดึงข้อมูลเฉพาะแถวและคอลัมน์จาก Google Sheet...';
+            statusEl.className = 'text-[11px] text-sky-300 font-semibold';
+
+            try {
+                let extracted = [];
+
+                if (typeof google !== 'undefined' && google.script && google.script.run) {
+                    const res = await new Promise((resolve, reject) => {
+                        google.script.run
+                            .withSuccessHandler(resolve)
+                            .withFailureHandler(reject)
+                            .apiGetSheetRawGrid(url, sheetName);
+                    });
+                    if (!res || !res.ok) throw new Error((res && res.error) || 'ไม่สามารถอ่านไฟล์ได้');
+
+                    const lblIdx = colLetterToIndex(labelColLetter);
+                    const valIdx = colLetterToIndex(valueColLetter);
+                    const rows = res.rows || [];
+                    for (let r = startRow - 1; r <= Math.min(endRow - 1, rows.length - 1); r++) {
+                        const row = rows[r] || [];
+                        const lbl = String(row[lblIdx] != null ? row[lblIdx] : '').trim();
+                        const num = parseNumericVal(row[valIdx]);
+                        if (lbl && !isNaN(num)) {
+                            extracted.push({ label: lbl, value: num });
+                        }
+                    }
+                } else {
+                    const sheetId = idMatch[1];
+                    const gidMatch = url.match(/[?&#]gid=(\d+)/);
+                    const minColIdx = Math.min(colLetterToIndex(labelColLetter), colLetterToIndex(valueColLetter));
+                    const maxColIdx = Math.max(colLetterToIndex(labelColLetter), colLetterToIndex(valueColLetter));
+                    const startColStr = minColIdx === colLetterToIndex(labelColLetter) ? labelColLetter : valueColLetter;
+                    const endColStr = maxColIdx === colLetterToIndex(valueColLetter) ? valueColLetter : labelColLetter;
+                    const rangeParam = encodeURIComponent(`${startColStr}${startRow}:${endColStr}${endRow}`);
+                    const sheetParam = sheetName
+                        ? `&sheet=${encodeURIComponent(sheetName)}`
+                        : (gidMatch ? `&gid=${gidMatch[1]}` : '');
+
+                    const gvizUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json${sheetParam}&range=${rangeParam}`;
+                    const resp = await fetch(gvizUrl);
+                    if (!resp.ok) throw new Error('ไม่สามารถเข้าถึงไฟล์ได้ กรุณาแชร์ไฟล์แบบ "ทุกคนที่มีลิงก์ดูได้"');
+                    const text = await resp.text();
+                    const sIdx = text.indexOf('{');
+                    const eIdx = text.lastIndexOf('}');
+                    if (sIdx === -1 || eIdx === -1) throw new Error('ไฟล์ไม่ได้เปิดแชร์แบบสาธารณะ');
+
+                    const json = JSON.parse(text.substring(sIdx, eIdx + 1));
+                    const gRows = (json.table && json.table.rows) ? json.table.rows : [];
+                    const lblRel = colLetterToIndex(labelColLetter) - minColIdx;
+                    const valRel = colLetterToIndex(valueColLetter) - minColIdx;
+
+                    gRows.forEach(r => {
+                        const cells = r.c || [];
+                        const lblCell = cells[lblRel];
+                        const valCell = cells[valRel];
+                        const lbl = lblCell && lblCell.v != null ? String(lblCell.f || lblCell.v).trim() : '';
+                        const num = valCell ? parseNumericVal(valCell.v) : NaN;
+                        if (lbl && !isNaN(num)) {
+                            extracted.push({ label: lbl, value: num });
+                        }
+                    });
+                }
+
+                if (!extracted.length) {
+                    statusEl.textContent = `ไม่พบคู่ข้อมูล (ชื่อ+ตัวเลข) ในช่วง ${labelColLetter}${startRow}:${valueColLetter}${endRow}`;
+                    statusEl.className = 'text-[11px] text-amber-300 font-semibold';
+                    return;
+                }
+
+                modalTempRows = extracted;
+                renderModalDataRows();
+                statusEl.textContent = `ดึงข้อมูลสำเร็จ ${extracted.length} แถว จากช่วง ${labelColLetter}${startRow}:${valueColLetter}${endRow}`;
+                statusEl.className = 'text-[11px] text-emerald-300 font-semibold';
+                showToast(`ดึงข้อมูลจาก Google Sheet สำเร็จ ${extracted.length} แถว`);
+            } catch (err) {
+                statusEl.textContent = err.message || 'ไม่สามารถดึงข้อมูลได้ กรุณาตรวจสอบลิงก์และสิทธิ์การแชร์ไฟล์';
+                statusEl.className = 'text-[11px] text-red-300 font-semibold';
+            }
+        }
+
+        function saveKpiChartConfig() {
+            const title = (document.getElementById('cfgKpiTitle').value || '').trim() || `ตัวชี้วัดหลักที่ ${editingKpiIndex + 1}`;
+            const unit = (document.getElementById('cfgKpiUnit').value || '').trim() || 'รายการ';
+            const sheetUrl = (document.getElementById('cfgSheetUrl').value || '').trim();
+            const sheetName = (document.getElementById('cfgSheetName').value || '').trim();
+            const labelCol = (document.getElementById('cfgLabelCol').value || 'A').trim().toUpperCase();
+            const valueCol = (document.getElementById('cfgValueCol').value || 'B').trim().toUpperCase();
+            const startRow = Math.max(1, parseInt(document.getElementById('cfgStartRow').value, 10) || 2);
+            const endRow = Math.max(startRow, parseInt(document.getElementById('cfgEndRow').value, 10) || startRow + 8);
+            const cleanItems = modalTempRows
+                .map(r => ({ label: String(r.label || '').trim(), value: Number(r.value || 0) }))
+                .filter(r => r.label);
+
+            kpiDatasets[editingKpiIndex] = {
+                ...kpiDatasets[editingKpiIndex],
+                title, unit, sheetUrl, sheetName, labelCol, valueCol, startRow, endRow,
+                items: cleanItems
+            };
+
+            activeKpiIndex = editingKpiIndex;
+            saveKpiDatasetsStore();
+            renderKpiCardsAndCharts();
+            closeKpiChartConfigModal();
+            showToast(`บันทึกและอัปเดต ${kpiDatasets[editingKpiIndex].code} พร้อมกราฟส่วนที่ 8 แล้ว`);
+        }
+
+        function clearCurrentKpiData() {
+            const def = DEFAULT_KPI_DATASETS[editingKpiIndex];
+            kpiDatasets[editingKpiIndex] = { ...def, items: [] };
+            saveKpiDatasetsStore();
+            loadKpiIntoModal(editingKpiIndex);
+            renderKpiCardsAndCharts();
+            showToast(`ล้างข้อมูล ${def.code} เรียบร้อยแล้ว`);
+        }
+
+        /* =================================================================
+           PART 9: ACTIVITY FEED & SYNCED TICKER
+           ================================================================= */
+        function renderActivityFeedAndTicker() {
+            const feedEl = document.getElementById('activityFeedList');
+            const tickerEl = document.getElementById('urgentTickerTrack');
+
+            const tagStyleMap = {
+                'ด่วน': 'bg-rose-500/20 text-rose-200 border-rose-400/35',
+                'วันนี้': 'bg-sky-500/20 text-sky-200 border-sky-400/35',
+                'นัดหมาย': 'bg-amber-500/20 text-amber-200 border-amber-400/35'
+            };
+
+            if (feedEl) {
+                feedEl.innerHTML = todayActivities.map(act => {
+                    const cls = tagStyleMap[act.tag] || tagStyleMap['วันนี้'];
+                    return `
+                        <div class="group p-2.5 rounded-xl bg-slate-900/60 border border-sky-400/15 hover:border-sky-400/35 transition-all flex items-start justify-between gap-2">
+                            <div class="min-w-0 space-y-0.5">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full border ${cls}">${escapeHtml(act.tag || 'วันนี้')}</span>
+                                    <span class="text-[10px] text-sky-300 font-semibold">${escapeHtml(act.time || '')}</span>
+                                </div>
+                                <div class="text-xs font-bold text-white leading-snug">${escapeHtml(act.title)}</div>
+                                ${act.detail ? `<div class="text-[10px] text-slate-400 truncate">${escapeHtml(act.detail)}</div>` : ''}
+                            </div>
+                            <button type="button" onclick="deleteActivityItem('${act.id}')" title="ลบรายการ"
+                                class="opacity-0 group-hover:opacity-100 text-[10px] text-rose-300 hover:text-rose-200 px-1 cursor-pointer">✕</button>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (tickerEl) {
+                tickerEl.innerHTML = todayActivities.map(act => `
+                    <span class="inline-flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${act.tag === 'ด่วน' ? 'bg-rose-500 text-white' : 'bg-sky-500/30 text-sky-200'}">${escapeHtml(act.tag || 'แจ้งเตือน')}</span>
+                        <span class="font-medium">${escapeHtml(act.title)} (${escapeHtml(act.time || 'วันนี้')})</span>
+                    </span>
+                `).join('');
+            }
+        }
+
+        function openActivityModal() {
+            document.getElementById('actTitleInput').value = '';
+            document.getElementById('actDetailInput').value = '';
+            document.getElementById('actTimeInput').value = '';
+            document.getElementById('actTagInput').value = 'ด่วน';
+            document.getElementById('activityModal').classList.remove('view-hidden');
+        }
+
+        function closeActivityModal() {
+            document.getElementById('activityModal').classList.add('view-hidden');
+        }
+
+        function saveNewActivity(e) {
+            e.preventDefault();
+            const title = (document.getElementById('actTitleInput').value || '').trim();
+            const detail = (document.getElementById('actDetailInput').value || '').trim();
+            const time = (document.getElementById('actTimeInput').value || '').trim();
+            const tag = document.getElementById('actTagInput').value || 'ด่วน';
+            if (!title) return;
+
+            todayActivities.unshift({ id: 'ACT' + Date.now(), title, detail, time, tag });
+            saveActivitiesStore();
+            renderActivityFeedAndTicker();
+            closeActivityModal();
+            showToast('เพิ่มงานประจำวันและอัปเดตแถบประกาศแล้ว');
+        }
+
+        function deleteActivityItem(id) {
+            todayActivities = todayActivities.filter(a => a.id !== id);
+            saveActivitiesStore();
+            renderActivityFeedAndTicker();
+            showToast('ลบรายการงานแล้ว');
+        }
+
+        /* =================================================================
+           PART 10: QUICK ACTIONS GRID
+           ================================================================= */
+        const QA_COLOR_MAP = {
+            blue: 'from-blue-600/30 to-sky-600/15 border-sky-400/30 text-sky-200',
+            emerald: 'from-emerald-600/30 to-teal-600/15 border-emerald-400/30 text-emerald-200',
+            purple: 'from-violet-600/30 to-purple-600/15 border-violet-400/30 text-violet-200',
+            amber: 'from-amber-600/30 to-orange-600/15 border-amber-400/30 text-amber-200',
+            rose: 'from-rose-600/30 to-pink-600/15 border-rose-400/30 text-rose-200'
+        };
+
+        function renderQuickActions() {
+            const grid = document.getElementById('quickActionsGrid');
+            if (!grid) return;
+
+            grid.innerHTML = quickActions.map(qa => {
+                const cls = QA_COLOR_MAP[qa.color] || QA_COLOR_MAP.blue;
+                return `
+                    <div class="group relative rounded-xl bg-gradient-to-br ${cls} border p-3 flex flex-col items-center justify-center text-center gap-1.5 hover:scale-[1.03] transition-all">
+                        <button type="button" onclick="openQuickActionModal('${qa.id}')" title="แก้ไขปุ่มทางลัด"
+                            class="opacity-0 group-hover:opacity-100 transition-opacity absolute top-1.5 right-1.5 w-5 h-5 rounded-md bg-slate-950/80 text-slate-200 hover:text-white text-[10px] flex items-center justify-center cursor-pointer">
+                            ✎
+                        </button>
+                        <a href="${escapeHtml(qa.url)}" target="_blank" rel="noopener noreferrer" class="w-full flex flex-col items-center gap-1.5">
+                            <div class="w-8 h-8 rounded-lg bg-slate-950/50 border border-white/15 flex items-center justify-center">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                    <polyline points="15 3 21 3 21 9"></polyline>
+                                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                                </svg>
+                            </div>
+                            <span class="text-[11px] font-bold text-white truncate w-full">${escapeHtml(qa.title)}</span>
+                        </a>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openQuickActionModal(editId = '') {
+            const delBtn = document.getElementById('qaDeleteBtn');
+            if (editId) {
+                const found = quickActions.find(x => x.id === editId);
+                if (!found) return;
+                document.getElementById('qaModalTitle').textContent = 'แก้ไขปุ่มทางลัด';
+                document.getElementById('qaEditId').value = found.id;
+                document.getElementById('qaTitleInput').value = found.title;
+                document.getElementById('qaUrlInput').value = found.url;
+                document.getElementById('qaColorInput').value = found.color || 'blue';
+                delBtn.classList.remove('hidden');
+            } else {
+                document.getElementById('qaModalTitle').textContent = '+ เพิ่มปุ่มทางลัดงานที่ใช้บ่อย';
+                document.getElementById('qaEditId').value = '';
+                document.getElementById('qaTitleInput').value = '';
+                document.getElementById('qaUrlInput').value = '';
+                document.getElementById('qaColorInput').value = 'blue';
+                delBtn.classList.add('hidden');
+            }
+            document.getElementById('quickActionModal').classList.remove('view-hidden');
+        }
+
+        function closeQuickActionModal() {
+            document.getElementById('quickActionModal').classList.add('view-hidden');
+        }
+
+        function saveQuickAction(e) {
+            e.preventDefault();
+            const editId = document.getElementById('qaEditId').value;
+            const title = (document.getElementById('qaTitleInput').value || '').trim();
+            const url = (document.getElementById('qaUrlInput').value || '').trim();
+            const color = document.getElementById('qaColorInput').value || 'blue';
+            if (!title || !url) return;
+
+            if (editId) {
+                const idx = quickActions.findIndex(x => x.id === editId);
+                if (idx !== -1) quickActions[idx] = { ...quickActions[idx], title, url, color };
+                showToast('อัปเดตปุ่มทางลัดเรียบร้อยแล้ว');
+            } else {
+                quickActions.push({ id: 'QA' + Date.now(), title, url, color });
+                showToast('เพิ่มปุ่มทางลัดเรียบร้อยแล้ว');
+            }
+
+            saveQuickActionsStore();
+            renderQuickActions();
+            closeQuickActionModal();
+        }
+
+        function deleteCurrentQuickAction() {
+            const editId = document.getElementById('qaEditId').value;
+            if (!editId) return;
+            quickActions = quickActions.filter(x => x.id !== editId);
+            saveQuickActionsStore();
+            renderQuickActions();
+            closeQuickActionModal();
+            showToast('ลบปุ่มทางลัดเรียบร้อยแล้ว');
+        }
+
+        /* =================================================================
+           UTILITIES & BOOTSTRAP
+           ================================================================= */
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const textEl = document.getElementById('toastText');
+            if (!toast || !textEl) return;
+            textEl.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-3');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-3');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2600);
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str == null ? '' : String(str);
+            return div.innerHTML;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadAccount();
+            loadAllCustomData();
+            renderNotifications();
+            renderSidebarLinks();
+            renderKpiCardsAndCharts();
+            renderQuickActions();
+            renderActivityFeedAndTicker();
+            updateThaiClockAndDate();
+            clockInterval = setInterval(updateThaiClockAndDate, 1000);
+
+            // ซิงก์ข้อมูลล่าสุดจาก Google Sheet หลังบ้านอัตโนมัติเมื่อเปิดใช้งานบน Apps Script
+            syncAllFromCloud(false);
+
+            document.addEventListener('click', (ev) => {
+                if (!ev.target.closest('#notifPopover') && !ev.target.closest('#profilePopover') && !ev.target.closest('#headerSearchDropdown') && !ev.target.closest('header')) {
+                    closeAllHeaderPopovers();
+                }
+            });
+
+            document.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Escape') {
+                    closeChangePasswordModal();
+                    closeQuickActionModal();
+                    closeActivityModal();
+                    closeKpiChartConfigModal();
+                    closeSidebarManagerModal();
+                    closeAllHeaderPopovers();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
